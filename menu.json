@@ -1,0 +1,40 @@
+{
+ "v": 1,
+ "n": "IsmaCookies",
+ "w": "573508699081",
+ "s": [
+  "Red velvet",
+  "Milo",
+  "Pistacho",
+  "Nutella",
+  "Oreo",
+  "Arequipe",
+  "Lecherita",
+  "Chocolate"
+ ],
+ "p": [
+  [
+   1,
+   8000
+  ],
+  [
+   12,
+   7000
+  ],
+  [
+   20,
+   6200
+  ]
+ ],
+ "c": [
+  10,
+  7000
+ ],
+ "a": [
+  [
+   "Ancheta clásica",
+   "6 galletas, vaso, carta personalizada, caja decorada y bolsita de leche",
+   95000
+  ]
+ ]
+}
