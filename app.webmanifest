@@ -1,10 +1,10 @@
 {
- "name": "Isma Cookies",
- "short_name": "Isma",
+ "name": "IsmaCookies",
+ "short_name": "IsmaCookies",
  "start_url": "./app.html",
  "scope": "./app.html",
  "display": "standalone",
- "background_color": "#feedd1",
+ "background_color": "#f9f5ea",
  "theme_color": "#3b2416",
  "icons": [
   {
