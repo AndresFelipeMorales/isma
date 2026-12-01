@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isma Cookies y Vitaminas</title>
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#3b2416">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-512.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Isma">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido y práctico, la libreta de pedidos de un negocio familiar
+   IDEA: dos frascos — galletas para las clases de Ismael, vitaminas para Manuela
+   PICTURE: frasco SVG que se llena con la ganancia del mes
+   COLOUR and TYPE: chocolate, masa dorada y glaseado rosa para galletas; verde salvia para vitaminas; Fredoka + Nunito
+   LAYOUT: app de celular de una columna, barra inferior de 5 pestañas, hojas que suben desde abajo */
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#1a120d);--card:light-dark(#fbf4ea,#2a1d15);--line:light-dark(#ecdcc6,#3d2b20);
+--ink:light-dark(#2b1a10,#f6ebdf);--mute:light-dark(#7a6555,#b9a594);
+--choco:light-dark(#3b2416,#0f0905);--dough:#e0a84e;--pink:#e4507a;--vit:#2f7fc1;--ok:#2f9e6a;--warn:#c97d0c;--bad:#d64545}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body.t-g{--bg:#f6ead9;--card:#fffaf2;--line:#e8d3b6}body.t-v{--bg:#e6f1fb;--card:#ffffff;--line:#c9dff1}
+body{transition:background .3s;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:86px}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
+header{background:var(--choco);color:#fff;padding:12px max(4vw,16px) 14px;display:flex;align-items:center;gap:12px}
+header h1{font-size:22px}header small{display:block;color:#e8cfae;font-size:13px}
+header.vit{background:#1f5c8f}
+main{max-width:720px;margin:0 auto;padding:14px max(4vw,14px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k4 .kpi:nth-child(3){grid-column:auto}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.kpi b{display:block;font:600 clamp(16px,4.4vw,22px) Fredoka,sans-serif;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+.jars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.jar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}
+.jar svg{width:100%;max-width:150px;height:150px}
+.big{font:700 clamp(24px,7vw,34px) Fredoka,sans-serif;line-height:1}
+.mute{color:var(--mute);font-size:14px}
+button,.btn{font:700 15px Nunito,sans-serif;border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;text-align:center}
+.pri{background:var(--pink);color:#fff}.pv{background:var(--vit);color:#fff}.wa{background:#1fa855;color:#fff}.sm{min-height:38px;padding:0 11px;font-size:14px}.full{width:100%}
+.danger{background:var(--bad);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--dough);outline-offset:2px}
+input,select,textarea{font:16px Nunito,sans-serif;width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--line);white-space:nowrap}
+.c-ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}.c-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}.c-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.ped{border-left:6px solid var(--line)}
+.ped .tot{font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.items{margin:4px 0 8px;font-size:14px;color:var(--mute)}
+.seg{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}.seg button{flex:none;min-height:38px;border-radius:99px}.seg .on{background:var(--choco);color:#fff}
+.vitm .seg .on{background:var(--vit)}
+.bar{margin:8px 0}.bar .t{display:flex;justify-content:space-between;font-size:14px;gap:8px}.bar .t b{white-space:nowrap}
+.bar .tr{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:3px}.bar .f{height:100%;background:var(--dough);border-radius:99px}
+.vitm .bar .f{background:var(--vit)}
+.cols{display:flex;align-items:flex-end;gap:8px;height:170px;padding-top:18px}
+.cols div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;gap:4px}
+.cols i{display:block;width:100%;max-width:46px;background:var(--pink);border-radius:8px 8px 3px 3px;min-height:3px}
+.vitm .cols i{background:var(--vit)}
+.step{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.step .n{width:34px;text-align:center;font:600 20px Fredoka,sans-serif}
+.step button{width:44px;padding:0;font-size:22px}
+.sum{background:var(--choco);color:#fff;border-radius:14px;padding:12px 14px;margin:12px 0}
+.sum.v{background:#1f5c8f}
+.sum .row{justify-content:space-between}.sum b{font:600 20px Fredoka,sans-serif;white-space:nowrap}.sum small{color:#e8cfae}
+.plist{border:1px solid var(--line);border-radius:12px;margin-top:6px;max-height:280px;overflow:auto;background:#fff}.plist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;background:none;border-radius:0;border-bottom:1px solid var(--line);font-weight:600;text-align:left;padding:8px 12px;height:auto}.plist button:last-child{border-bottom:0}.plist small{display:block;font-weight:400;color:var(--mute)}
+.rebaja{color:var(--warn);font-size:14px;font-weight:700}
+.story{max-width:360px;aspect-ratio:9/16;max-height:76vh;margin:0 auto;border-radius:26px;background:linear-gradient(160deg,#3b2416,#7a3b2e 55%,#e4507a);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:26px 22px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.story.v{background:linear-gradient(160deg,#123a5c,#1f5c8f 55%,#4fb0c6)}.story .st{font-size:40px;letter-spacing:4px;color:#ffd27a}.story q{font:600 21px/1.35 Fredoka,sans-serif;display:block;quotes:"“" "”"}.story small{opacity:.85}
+.stars button{font-size:34px;background:none;min-height:50px;padding:0 4px;color:#ccc}.stars button.on{color:#f5b301}
+.chk{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:600}.chk input{width:22px;height:22px;min-height:0}
+.frase{background:color-mix(in srgb,var(--dough) 16%,transparent);border:1px dashed var(--dough);border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border-radius:0;flex-direction:column;gap:2px;font-size:12px;min-height:62px;color:var(--mute);padding:0 2px}
+nav button svg{width:24px;height:24px}nav .on{color:var(--pink)}nav .on.v{color:var(--vit)}
+.sheet{position:fixed;inset:0;background:rgba(20,10,5,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.sheet>div{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--choco);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.banner{background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.empty{text-align:center;padding:22px 10px;color:var(--mute)}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 Nunito,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line)}td.r{text-align:right;white-space:nowrap}
+.line{padding:8px 0;border-bottom:1px solid var(--line)}.line:last-child{border-bottom:0}
+.colors{display:flex;gap:8px;flex-wrap:wrap}.colors button{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;border:3px solid transparent}.colors .on{border-color:var(--ink)}
+.pick{display:flex;gap:6px;flex-wrap:wrap}.pick button{min-height:38px;border-radius:99px;font-size:14px;border:2px solid transparent}.pick .on{border-color:var(--ink)}
+details{margin-bottom:12px}summary{cursor:pointer;font-weight:800;padding:8px 0}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis .kpi:nth-child(3){grid-column:span 2}.jar svg{height:120px}}
+@media(prefers-reduced-motion:no-preference){.jarfill{transition:y .8s ease,height .8s ease}
+.fall{animation:fall 1.4s cubic-bezier(.5,0,.8,1) both}.fall2{animation:fall 1.4s .35s cubic-bezier(.5,0,.8,1) both}.fall3{animation:fall 1.4s .7s cubic-bezier(.5,0,.8,1) both}
+@keyframes fall{from{transform:translateY(-70px);opacity:0}60%{opacity:1}to{transform:none;opacity:1}}
+.conf span{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:conf linear forwards}
+@keyframes conf{to{transform:translateY(110vh) rotate(720deg)}}}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+.won{color:var(--ok);font:700 18px Fredoka,sans-serif}
+.lote{background:var(--choco);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}.vitm .lote{background:#1f5c8f}
+.lote .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;margin-top:8px;font-size:14px}.lote .g b{display:block;font:600 18px Fredoka,sans-serif;white-space:nowrap}
+.sec{font:600 16px Fredoka,sans-serif;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+</style>
+</head>
+<body>
+<header id="hdr">
+  <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e0a84e"/><circle cx="20" cy="20" r="18" fill="none" stroke="#c4862f" stroke-width="2"/><circle cx="13" cy="14" r="3" fill="#3b2416"/><circle cx="25" cy="12" r="2.4" fill="#3b2416"/><circle cx="27" cy="24" r="3" fill="#3b2416"/><circle cx="15" cy="27" r="2.6" fill="#3b2416"/><circle cx="20" cy="20" r="1.8" fill="#3b2416"/></svg>
+  <div><h1 id="bizName">Isma Cookies</h1><small id="sub">Galletas y vitaminas</small></div>
+</header>
+<main id="app"><div class="empty">Cargando…</div></main>
+<nav id="nav">
+  <button data-go="inicio" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-go="galletas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="11" cy="15" r="1.2" fill="currentColor"/></svg>Galletas</button>
+  <button data-go="vitaminas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/></svg>Vitaminas</button>
+  <button data-go="graficos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gráficos</button>
+  <button data-go="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+</nav>
+<div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(n||0)).toLocaleString('es-CO');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const pad=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const mesDe=f=>(f||'').slice(0,7);
+const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const mesNombre=m=>{const [y,mm]=m.split('-');return MESES[+mm-1]+' '+y.slice(2)};
+const fechaCorta=f=>{if(!f)return'';const [y,m,d]=f.split('-');return +d+' '+MESES[+m-1]};
+const COLORES=['#e4507a','#2f9e6a','#3b82f6','#9b59b6','#e67e22','#14b8a6','#a16207','#64748b'];
+
+/* ---------- frases ---------- */
+const TIPOS={general:'General',enfermeria:'Enfermería',instrumentacion:'Instrumentación Qx',medicina:'Medicina',farmacia:'Farmacia',oficina:'Secretaria / oficina',nomina:'Nómina / cartera',docente:'Profe',estudiante:'Estudiante',sistemas:'Sistemas',belleza:'Belleza',deporte:'Deporte / gym',mama:'Mamá / papá',amiga:'Amiga / amigo',familia:'Familia',paisa:'Paisa'};
+const OCASIONES={'':'Sin ocasión',gracias:'Agradecimiento',cumple:'Cumpleaños',navidad:'Navidad',anonuevo:'Año nuevo',amor:'Amor y amistad',madre:'Día de la madre',padre:'Día del padre',mujer:'Día de la mujer',halloween:'Halloween',grado:'Grado'};
+const FR={
+enfermeria:['Signos vitales: estables. Antojo: crítico. Tratamiento: esta galleta.','Dosis recomendada: una galleta cada vez que el turno se ponga pesado.','Para la que cuida a todos: hoy te toca que te consientan a ti.','Sin fórmula, sin efectos secundarios (bueno, solo felicidad).','Turno de noche aprobado con azúcar.','Canalizamos tu antojo directo al corazón.','Kardex actualizado: una galleta administrada vía oral ✔','Las heroínas no llevan capa, llevan uniforme.','¿Glucometría baja? Aquí está la solución.','Tu paciencia merece un premio. Este es.','Ronda terminada, galleta merecida.','Corazón contento al 100%.'],
+instrumentacion:['Conteo de gasas: completo. Conteo de galletas: pide más.','Bisturí, pinza, galleta. En ese orden.','Campo estéril, antojo contaminado.','Cirugía exitosa: esta galleta llegó intacta hasta ti.','Mano firme, corazón dulce.','Instrumentar es un arte; comerse esta galleta también.','Lista de chequeo: ✔ paciente ✔ equipo ✔ galleta.','Sutura perfecta para un día difícil.','Detrás de cada cirugía hay una instrumentadora que merece una galleta.','Tiempo quirúrgico: 3 horas. Tiempo para comerte esta: 30 segundos.'],
+medicina:['Diagnóstico: necesitas una pausa. Tratamiento: esta galleta.','Letra de médico, sabor de campeón.','Pronóstico: excelente después de esta galleta.','Atención sin cita previa: una galleta.','Prescripción: 1 galleta vía oral, repetir según necesidad.','Tú salvas vidas; nosotras te salvamos la tarde.','Evolución del paciente: feliz.','Interconsulta con el chocolate: aprobada.'],
+farmacia:['Esta no viene en blíster, viene con cariño.','Fórmula magistral: harina, mantequilla y amor.','Despachada sin fórmula médica.','Venta libre, efecto inmediato.','Principio activo: chocolate. Concentración: máxima.','Fecha de vencimiento: ya mismo, cómetela.'],
+oficina:['Reunión que pudo ser un correo; galleta que tenía que ser tuya.','Archivo adjunto: una galleta. Favor confirmar recibido.','Esta galleta no necesita radicado.','Para la que organiza todo: hoy organiza tu antojo.','Pendiente por firmar: un momento de felicidad.','Contestaste mil llamadas; esta galleta no suena.','Asunto: URGENTE. Comer ya.','Lunes con galleta es casi viernes.','Agenda llena, corazón dulce.','Ctrl + C, Ctrl + V… a la sonrisa.'],
+nomina:['Esta galleta sí cuadró en la conciliación.','Saldo a favor: una galleta.','Cartera al día, antojo cancelado.','Débito: calorías. Crédito: felicidad. Balance: perfecto.','El único descuento de nómina que te va a gustar.','Cierre de mes sin dulce no cuadra.','Activo: esta galleta. Pasivo: ninguno.','Pagada, liquidada y lista para comer.'],
+docente:['Para la profe con paciencia nivel experto: 10/10.','Tarea de hoy: disfrutar esta galleta. Nota: 5.0.','Enseñas con el corazón; esta galleta se hizo igual.','Recreo autorizado.','Esta galleta no se copia, es original.','La lección más dulce del día.','Gracias por sembrar; hoy cosechas galleta.','Sin calificación, solo felicitaciones.'],
+estudiante:['Parcial pasado o no, la galleta igual te quiere.','Estudiar con hambre no vale.','Trasnocho + galleta = materia aprobada.','Cerebro recargado al 100%.','Tu esfuerzo de hoy es tu éxito de mañana.','Sí se puede, aunque sea con galleta en mano.','Esta galleta vale 3 créditos.','Ánimo, que el semestre se acaba (y la galleta también).'],
+sistemas:['Error 404: antojo no encontrado (porque te lo comiste).','Compiló a la primera. Celebra con galleta.','if (antojo) { comerGalleta(); }','Esta galleta no tiene bugs.','Commit del día: felicidad.','Reinicia con una galleta, siempre funciona.','Funciona en mi máquina y en tu boca.','galleta.exe ejecutándose…'],
+belleza:['Linda por dentro, por fuera y ahora dulce también.','Tu mejor tratamiento facial: sonreír con esta galleta.','Pestañas perfectas, uñas perfectas, galleta perfecta.','Glow up garantizado.','Haces brillar a todas; hoy brillas tú.','Mascarilla de felicidad: aplicar vía oral.'],
+deporte:['Hoy es cheat day y está deliciosa.','Carga de carbohidratos aprobada por el coach.','Una galleta no daña la dieta, la anima.','Entrenas fuerte, mereces dulce.','Mañana cardio; hoy, galleta.','Proteína de felicidad: 100%.'],
+mama:['Para la mamá que lo hace todo: siéntate 5 minutos y cómetela sola.','Esta es solo para ti. Escóndela de los niños.','Ser mamá no tiene vacaciones, pero sí galletas.','Supermamá en modo recarga.','Criar con amor también da hambre.','Mamá ocupada, galleta merecida.','Papá oficial de las galletas de la casa.','Tu familia es tu tesoro; esta galleta es tu premio.'],
+amiga:['Las amigas de verdad se comparten las galletas… pero esta es solo tuya.','Gracias por estar siempre, hasta para los antojos.','Amiga que endulza la vida, merece galleta.','Tú y yo, un chisme y una galleta: plan perfecto.','Para mi amiga favorita (no le digas a las otras).','La amistad es como esta galleta: mejor con chispas.'],
+familia:['Hecha en familia, para la familia.','La familia es lo más dulce que tenemos.','De la casa de Ismael a la tuya, con amor.','Entre familia no se cobra… bueno, sí, pero con cariño 😄','Para la tía o el tío más consentidor.','Abuelita linda: esta galleta es tan dulce como tú.'],
+paisa:['¡Qué galleta tan bacana, parce!','Pa\' que se endulce el día, mor.','¡Ave María, qué delicia!','Más rica que una bandeja paisa un domingo.','Deje la pena y cómasela.','Más buena que un tinto en la mañana.','¡Eh, avemaría pues! ¿Otra?'],
+general:['Hoy va a ser un buen día: empezó con galleta.','Eres más dulce que esta galleta (y eso es mucho decir).','Las cosas buenas llegan en bolsa de papel.','Respira, sonríe, muerde.','No todo se arregla con una galleta, pero ayuda bastante.','Tú puedes con todo, y con galleta, con más.','Hecha con amor para alguien especial: tú.','Que tu semana sea tan rica como esta galleta.','Si estás leyendo esto, ya es hora de comértela.','La vida es corta: cómete la galleta primero.','Pequeña galleta, gran sonrisa.','Calorías sin culpa, solo alegría.','Un mordisco de felicidad para tu día.','Ismael te manda un abrazo con chispas de chocolate.'],
+gracias:['Gracias por tu compra: haces feliz a una familia entera.','Cada galleta que compras es una clase más para Ismael. ¡Gracias!','Gracias por volver. Te estábamos esperando.','Clientas como tú hacen que todo valga la pena.','Gracias por confiar en nosotros 💙','Tu apoyo nos endulza el corazón.','Gracias por apoyar los sueños de Ismael: tu compra le paga sus clases de música y natación 🎵🏊'],
+cumple:['¡Feliz cumpleaños! Hoy las calorías no cuentan.','Un año más de ser increíble. Celebra con galleta.','Pide tu deseo… y luego cómete esta galleta.','Feliz cumple: que tu año sea tan dulce como esta galleta.','Hoy es tu día. Las velas son opcionales; la galleta, no.','¡Cumpleaños feliz, te deseamos a ti… y una galleta también!'],
+navidad:['Jo, jo, jo… Papá Noel dejó esto para ti 🎄','Que la Navidad te llegue con paz, amor y galletas.'],
+anonuevo:['Propósito para el nuevo año: comer más galletas.','Año nuevo, galleta nueva, sonrisa de siempre.'],
+amor:['Eres mi amigo secreto favorito 💕','Te quiero más que al chocolate (y eso es mucho).'],
+madre:['Para la reina de la casa, con todo el amor.','Feliz día a la mamá más dulce.'],
+padre:['Para el mejor papá: una galleta tan grande como tu corazón.','Feliz día, papá: hoy mandas tú (y la galleta).'],
+mujer:['Fuerte, valiente y dulce. Feliz día.','Feliz día a la mujer que hace todo posible.'],
+halloween:['Truco o galleta. Ganaste galleta 🎃','Esta galleta no da miedo, da antojo.'],
+grado:['¡Lo lograste! Felicitaciones, profesional 🎓','Grado obtenido: experta en esfuerzo. Premio: galleta.']};
+const frasesDe=k=>[...(FR[k]||FR.general),...((S.cfg.frasesExtra||{})[k]||[])];
+
+/* ---------- estado y datos ---------- */
+const TIENDAS_DEF=[
+ {n:'Google Shopping',u:'https://www.google.com/search?tbm=shop&q={q}'},
+ {n:'Mercado Libre',u:'https://listado.mercadolibre.com.co/{q}'},
+ {n:'Falabella',u:'https://www.falabella.com.co/falabella-co/search?Ntt={q}'},
+ {n:'Farmatodo',u:'https://www.farmatodo.com.co/buscar?product={q}'},
+ {n:'Éxito',u:'https://www.exito.com/s?q={q}'},
+ {n:'Alkomprar',u:'https://www.alkomprar.com/search/?text={q}'},
+ {n:'Cruz Verde',u:'https://www.cruzverde.com.co/search?query={q}'}];
+const TPL_REC='Hola {nombre} 🌸 ¿cómo te ha ido con {producto}? Ya se te debe estar acabando, ¿quisieras que te separe otro?';
+const TPL_ENC='Hola {nombre} 🌸 ¿Qué tal te parecieron? Nos encantaría saber tu opinión 💛\n\nToca aquí, pinta las estrellas ⭐ y déjanos un comentario:\n{link}';
+const TPL_G='🍪💚 ¡Gracias por comprar en _IsmaCookies_! 💚🍪\n\nEsperamos que disfruten mucho nuestras deliciosas galletas y que cada mordisco les regale un poquito de felicidad 🥰\n\nValor por {cantidad} galletas: *{valor}*\n{linea_abono}\n\n💳 Medio de pago – Nequi 📱\n350 869 9081\n\nGracias por apoyar este pequeño emprendimiento hecho con mucho amor ❤️',TPL_V='Hola {nombre}, espero que estés muy bien 🌸\n\nTe escribo para recordarte el pago o abono de *{saldo}* correspondiente a {productos}.\n{linea_abono}\n\nAgradezco mucho que puedas realizarlo a la cuenta de Ahorros Bancolombia 31135158294. Por favor confírmame cuando lo hagas 💳✨\n\nQue tengas un lindo día 🫶';
+const DEF={tplG:TPL_G,tplV:TPL_V,tplRec:TPL_REC,tplEnc:TPL_ENC,precioBenef:5000,rachaN:3,comboMin:10,comboPrecio:7000,avisoRec:5,miWa:'',menuUrl:'',nombre:'Isma Cookies',cuenta:'',cierre:'¡Gracias por tu compra! 🍪',telProvG:'',envio:15000,meta:0,metaTxt:'Clases de música y natación de Ismael',
+ precios:[{min:1,p:8000},{min:12,p:7000},{min:20,p:6200}],comUmbral:60,descMin:4,descPct:10,comAlta:8000,comBaja:5000,tiendas:TIENDAS_DEF,frasesExtra:{}};
+const COLS=['sabores','lotes','pedidos','vendedores','clientes','socias','provs','productos','ventas','lotesV','anchetas'];
+const S={cfg:{...DEF}};COLS.forEach(c=>S[c]=[]);
+let db=null,local=false,view='inicio',sub={galletas:'pedidos',vitaminas:'ventas',graf:'g'},filtro='todos',rango='mes',q='',form=null,vendFil='',loteSel={g:'',v:''},celPend=[],estFil='',entFil='',vModo='prov';
+
+const LK='isma-app-v2';
+function loadLocal(){let j=null;try{j=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}
+ if(j){S.cfg={...DEF,...j.cfg};COLS.forEach(c=>S[c]=j[c]||[])}
+ else{S.vendedores=[['manuela','Manuela','#e4507a'],['andres','Andrés','#2f9e6a'],['mama','Mamá','#3b82f6'],['deisy','Deisy','#9b59b6']].map(([id,nombre,color])=>({id,nombre,color}));
+  S.sabores=['Red velvet','Milo','Pistacho','Nutella','Oreo','Arequipe','Lecherita','Chocolate'].map(n=>({id:n.toLowerCase().replace(/\s/g,''),nombre:n,costo:5000}))}
+ if(!j||!j.anchetas){S.anchetas=[{id:'clasica',nombre:'Ancheta clásica',contenido:'6 galletas, vaso, carta personalizada, caja decorada y bolsita de leche',gall:6,costo:0,precio:95000,temporada:'Todo el año',activa:true}]}
+ saveLocal()}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+const plain=o=>JSON.parse(JSON.stringify(o));
+async function put(col,obj){const a=S[col],i=a.findIndex(x=>x.id===obj.id);if(i<0)a.push(obj);else a[i]=obj;render();
+ if(db){try{await db.collection(col).doc(obj.id).set(plain(obj))}catch(e){toast('No se pudo guardar ('+(e.code||'error')+')')}}else saveLocal()}
+async function del(col,id){S[col]=S[col].filter(x=>x.id!==id);render();
+ if(db){try{await db.collection(col).doc(id).delete()}catch(e){toast('No se pudo borrar')}}else saveLocal()}
+async function putCfg(c){S.cfg={...S.cfg,...c};render();
+ if(db){try{await db.doc('cfg/main').set(plain(S.cfg))}catch(e){toast('No se pudo guardar')}}else saveLocal()}
+async function init(){
+ const t=setTimeout(()=>{if(!db&&!local){local=true;loadLocal();render()}},10000);
+ let d=null;try{d=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+ if(!d){clearTimeout(t);if(!local){local=true;loadLocal();render()}return}
+ db=d;clearTimeout(t);
+ const slow=setTimeout(()=>toast('Sin conexión: los datos pueden estar desactualizados'),10000);
+ db.doc('cfg/main').onSnapshot(s=>{if(s.exists)S.cfg={...DEF,...s.data()};if(!s.metadata.fromCache)clearTimeout(slow);render()},()=>{});
+ for(const c of COLS)db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>toast('Error de datos: '+e.code));
+}
+
+/* ---------- cálculos galletas ---------- */
+const byId=(col,id)=>S[col].find(x=>x.id===id);
+const sab=id=>byId('sabores',id)||{nombre:'(sabor borrado)',costo:0};
+const cli=id=>byId('clientes',id)||{nombre:id?'(clienta borrada)':'Sin asignar',tel:'',tipo:'general'};
+const vend=id=>byId('vendedores',id)||{nombre:'Manuela',color:'#e4507a'};
+const nG=p=>(p.items||[]).reduce((a,it)=>a+(+it.n||0),0);
+function precioU(n){const t=[...(S.cfg.precios||DEF.precios)].sort((a,b)=>b.min-a.min).find(t=>n>=t.min);return t?+t.p:8000}
+const anchG=id=>byId('anchetas',id)||{nombre:'(caja borrada)',precio:0,gall:0,costo:0};
+const nAnch=p=>(p.anch||[]).reduce((a,x)=>a+(+x.n||0)*(+x.gall||0),0);
+const nTot=p=>nG(p)+nAnch(p);
+const costoProm=()=>{const c=S.sabores.map(x=>+x.costo||0).filter(Boolean);return c.length?c.reduce((a,b)=>a+b,0)/c.length:5000};
+const socioCombo=p=>{const x=p.combo&&byId('pedidos',p.combo);return x&&x.lote===p.lote&&x.combo===p.id?x:null};
+function puG(p){const b=precioU(nG(p));const x=socioCombo(p);if(x&&nG(p)+nG(x)>=(+S.cfg.comboMin||10))return Math.min(b,+S.cfg.comboPrecio||7000);return b}
+const benN=p=>Math.min(+p.benef||0,nG(p));
+const totAnch=p=>(p.anch||[]).reduce((a,x)=>a+(+x.n||0)*(+x.precio||0),0);
+const totG=p=>(nG(p)-benN(p))*puG(p)+benN(p)*(+S.cfg.precioBenef||5000)+totAnch(p);
+const pag=p=>(p.pagos||[]).reduce((a,x)=>a+(+x.m||0),0);
+const saldoG=p=>Math.max(0,totG(p)-pag(p));
+const loteAbierto=()=>S.lotes.filter(l=>l.estado!=='enviado').sort((a,b)=>a.fecha<b.fecha?1:-1)[0];
+const pedLote=id=>S.pedidos.filter(p=>p.lote===id);
+const lotesOrd=col=>[...S[col]].sort((a,b)=>(a.creado||0)-(b.creado||0)||(a.fecha||'').localeCompare(b.fecha||''));
+const numL=(col,id)=>lotesOrd(col).findIndex(l=>l.id===id)+1;
+const numActual=(col,ab)=>{const l=ab();return l?numL(col,l.id):S[col].length+1};
+const loteVAbierto=()=>lotesOrd('lotesV').filter(l=>l.estado!=='cerrado').pop();
+function envioU(lid){const l=byId('lotes',lid);if(!l)return 0;const n=pedLote(lid).reduce((a,p)=>a+nTot(p),0);return n?(+l.envio||0)/n:0}
+const costoG=p=>{const e=envioU(p.lote),cp=costoProm();return(p.items||[]).reduce((a,it)=>a+(+it.n||0)*((+sab(it.s).costo||0)+e),0)+(p.anch||[]).reduce((a,x)=>a+(+x.n||0)*((+x.costo||0)+(+x.gall||0)*(cp+e)),0)};
+const ganG=p=>totG(p)-costoG(p);
+const detG=p=>[...(p.items||[]).filter(i=>i.n>0).map(i=>i.n+' '+sab(i.s).nombre),...(p.anch||[]).filter(x=>x.n>0).map(x=>x.n+' '+anchG(x.a).nombre)].join(', ');
+function rachaDe(cid,excl){let run=0,cons=0,earned=0;
+ for(const l of lotesOrd('lotes')){const b=S.pedidos.some(p=>p.lote===l.id&&p.cliente===cid&&p.id!==excl);
+  if(b){run++;cons++;if(run>=(+S.cfg.rachaN||3)){earned++;run=0}}else if(l.estado!=='abierto'){run=0;cons=0}}
+ return {cons,run,earned}}
+const recomendadas=cid=>S.clientes.filter(c=>c.recPor===cid);
+const compro=cid=>S.pedidos.some(p=>p.cliente===cid)||S.ventas.some(v=>v.cliente===cid);
+function benefDe(cid,excl){if(!cid)return {ref:0,racha:0,usados:0,disp:0,r:{cons:0,run:0}};const ref=recomendadas(cid).filter(c=>compro(c.id)).length;const r=rachaDe(cid,excl);
+ const usados=S.pedidos.filter(p=>p.cliente===cid&&p.id!==excl).reduce((a,p)=>a+benN(p),0);return {ref,racha:r.earned,usados,disp:Math.max(0,ref+r.earned-usados),r}}
+function totSab(peds){const m={};for(const p of peds)for(const it of p.items||[])if(it.n)m[it.s]=(m[it.s]||0)+(+it.n);
+ return Object.entries(m).map(([s,n])=>({s,n,nombre:sab(s).nombre})).sort((a,b)=>b.n-a.n)}
+
+/* ---------- cálculos vitaminas ---------- */
+const prod=id=>byId('productos',id)||{nombre:'(producto borrado)',costo:0,precio:0};
+const prov=id=>byId('provs',id)||{nombre:'Sin proveedor',tel:''};
+const socia=id=>byId('socias',id);
+const SOC_DEF=['#9b59b6','#e67e22','#14b8a6','#e4507a','#a16207','#64748b'];
+const socColor=s=>s?(s.color||SOC_DEF[Math.max(0,S.socias.indexOf(s))%SOC_DEF.length]):'var(--vit)';
+const socChip=s=>s?`<span class="chip" style="background:color-mix(in srgb,${esc(socColor(s))} 18%,#fff);color:var(--ink);border:1.5px solid ${esc(socColor(s))}"><span class="dot" style="background:${esc(socColor(s))}"></span>Socio ${esc(s.nombre)}</span>`:'';
+const margen=(precio,costo)=>costo>0?(precio-costo)/costo*100:100;
+const comU=(precio,costo)=>margen(precio,costo)>(+S.cfg.comUmbral||60)?(+S.cfg.comAlta||8000):(+S.cfg.comBaja||5000);
+const subV=v=>(v.items||[]).reduce((a,i)=>a+i.n*i.precio,0);
+const fV=v=>1-(+v.descPct||0)/100;
+const pE=(v,i)=>i.precio*fV(v);
+const unidV=v=>(v.items||[]).reduce((a,i)=>a+(+i.n||0),0);
+function aplicarDesc(v){const min=+S.cfg.descMin||0,pct=+S.cfg.descPct||0;v.descPct=(!v.sinDesc&&min>0&&pct>0&&unidV(v)>=min)?pct:0}
+const totV=v=>Math.round(subV(v)*fV(v));
+const costoV=v=>(v.items||[]).reduce((a,i)=>a+i.n*i.costo,0);
+const comV=v=>v.socia?(v.items||[]).reduce((a,i)=>a+i.n*comU(pE(v,i),i.costo),0):0;
+const ganV=v=>totV(v)-costoV(v)-comV(v);
+const aRecibir=v=>totV(v)-comV(v);
+const saldoV=v=>Math.max(0,aRecibir(v)-pag(v));
+const detV=v=>(v.items||[]).map(i=>(i.n>1?i.n+' ':'')+prod(i.p).nombre+(i.normal&&i.precio<i.normal?' (rebaja '+money((i.normal-i.precio)*i.n)+')':'')).join(', ');
+function estado(t,p){if(t>0&&p>=t)return['Pagado','c-ok'];if(p>0)return['Abonó','c-warn'];return['Debe','c-bad']}
+
+/* ---------- utilidades ---------- */
+function telWa(t){let d=String(t||'').replace(/\D/g,'');if(d.length===10&&d[0]==='3')d='57'+d;return d}
+const esCel=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const wa=(tel,msg)=>{const t=telWa(tel),m=encodeURIComponent(msg.normalize('NFC'));return esCel?'https://wa.me/'+t+'?text='+m:'https://web.whatsapp.com/send?'+(t?'phone='+t+'&':'')+'text='+m};
+const waBtn=(tel,msg,txt='WhatsApp',cls='')=>`<a class="btn wa sm ${cls}" target="_blank" rel="noopener" href="${esc(wa(tel,msg))}">${txt}</a><button class="sm" data-act="copiar" data-t="${esc(msg)}" aria-label="Copiar mensaje" title="Copiar mensaje">📋</button>`;
+function enRango(f){const m=mesDe(f),now=hoy().slice(0,7);if(rango==='todo')return true;if(rango==='mes')return m===now;
+ const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);return m===d.getFullYear()+'-'+pad(d.getMonth()+1)}
+function tiendaUrl(u,nombre){const qq=encodeURIComponent(nombre.trim());if(u.includes('mercadolibre'))return u.replace('{q}',encodeURIComponent(nombre.trim().replace(/\s+/g,'-')));return u.includes('{q}')?u.replace('{q}',qq):u}
+const safeUrl=u=>/^https:\/\//i.test(u)?u:'';
+function pickFrase(cat,excluir){const l=frasesDe(cat);const op=l.filter(f=>f!==excluir);const a=op.length?op:l;return a[Math.floor(Math.random()*a.length)]}
+function ultimaFrase(cid){const p=S.pedidos.filter(x=>x.cliente===cid&&x.frase).sort((a,b)=>(b.creado||0)-(a.creado||0))[0];return p?p.frase:''}
+
+function msgCobroCliente(cid){
+ const c=cli(cid);const ps=S.pedidos.filter(p=>p.cliente===cid&&saldoG(p)>0);const vs=S.ventas.filter(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0);
+ let m='Hola '+c.nombre+' 👋 Te escribe Manuela.\n';let t=0;
+ if(ps.length){m+='\n🍪 *Galletas*';for(const p of ps){m+='\n'+fechaCorta(p.fecha)+': '+detG(p)+' = '+money(totG(p));if(pag(p))m+=' (abonaste '+money(pag(p))+')';t+=saldoG(p)}}
+ if(vs.length){m+='\n\n💊 *Vitaminas*';for(const v of vs){m+='\n'+fechaCorta(v.fecha)+': '+detV(v)+' = '+money(totV(v));if(pag(v))m+=' (abonaste '+money(pag(v))+')';t+=saldoV(v)}}
+ m+='\n\n*Total pendiente: '+money(t)+'*';if(S.cfg.cuenta)m+='\n\nPuedes pagar a:\n'+S.cfg.cuenta;if(S.cfg.cierre)m+='\n\n'+S.cfg.cierre;return m}
+const listaY=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+function llenar(t,v){let m=String(t||'');for(const [k,x] of Object.entries(v))m=m.split('{'+k+'}').join(x);return m.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
+function msgCobroG(cid){const c=cli(cid);const ps=S.pedidos.filter(p=>p.cliente===cid&&saldoG(p)>0);
+ const n=ps.reduce((a,p)=>a+nG(p),0),t=ps.reduce((a,p)=>a+totG(p),0),pg=ps.reduce((a,p)=>a+pag(p),0);
+ return llenar(S.cfg.tplG||TPL_G,{nombre:c.nombre,cantidad:n,valor:money(t),abonado:money(pg),saldo:money(t-pg),sabores:listaY(ps.map(detG)),
+  linea_abono:pg>0?'Ya abonaste '+money(pg)+', te queda pendiente *'+money(t-pg)+'*':''})}
+function msgCobroV(cid){const c=cli(cid);const vs=S.ventas.filter(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0);
+ const t=vs.reduce((a,v)=>a+totV(v),0),pg=vs.reduce((a,v)=>a+pag(v),0);
+ const items=[];vs.forEach(v=>(v.items||[]).forEach(i=>items.push(i.n+' '+prod(i.p).nombre)));
+ return llenar(S.cfg.tplV||TPL_V,{nombre:c.nombre,productos:listaY(items),valor:money(t),abonado:money(pg),saldo:money(t-pg),
+  linea_abono:(vs.some(v=>v.descPct)?'(Ya tiene aplicado el descuento por llevar varias vitaminas 🎁)\n':'')+(pg>0?'(El total era '+money(t)+' y ya abonaste '+money(pg)+')':'')})}
+function msgSocia(sid){const vs=S.ventas.filter(v=>v.socia===sid&&saldoV(v)>0);
+ let m='Hola mi mejor vendedora 💚 Este es el resumen de tus ventas pendientes:\n';
+ for(const v of vs)m+='\n• '+cli(v.cliente).nombre+': '+detV(v)+'\n   Vendiste '+money(totV(v))+' · tu ganancia '+money(comV(v))+' · me entregas '+money(saldoV(v));
+ m+='\n\n✨ *Tus ganancias: '+money(vs.reduce((a,v)=>a+comV(v),0))+'* ✨\n(ya están descontadas)\n\n*Total a entregar: '+money(vs.reduce((a,v)=>a+saldoV(v),0))+'*';if(S.cfg.cuenta)m+='\n\nCuenta:\n'+S.cfg.cuenta;m+='\n\n¡Gracias por tu ayuda! 🙌';return m}
+function msgProvG(l){const ps=pedLote(l.id),t=totSab(ps),na=ps.reduce((a,p)=>a+nAnch(p),0);return 'Hola, buen día 😊 Este es mi pedido:\n\n'+t.map(x=>'• '+x.nombre+': '+x.n).join('\n')+(na?'\n• Surtidas (para cajas): '+na:'')+'\n\n*Total: '+(t.reduce((a,x)=>a+x.n,0)+na)+' galletas*\n¡Gracias!'}
+function pendProv(){const m={};for(const v of S.ventas)(v.items||[]).forEach((it,i)=>{if(it.ped)return;const pr=prod(it.p).prov||'';(m[pr]=m[pr]||[]).push({v,i,it})});return m}
+function msgProvV(pid,list){const t={};for(const x of list)t[x.it.p]=(t[x.it.p]||0)+x.it.n;
+ return 'Hola, buen día 😊 Te quiero hacer este pedido:\n\n'+Object.entries(t).map(([p,n])=>'• '+prod(p).nombre+': '+n).join('\n')+'\n\n¡Gracias!'}
+
+/* ---------- piezas visuales ---------- */
+const CK=`<g id="ck"><circle r="16" fill="#e0a84e"/><circle r="16" fill="none" stroke="#c4862f" stroke-width="2"/><circle cx="-6" cy="-5" r="3" fill="#3b2416"/><circle cx="6" cy="-3" r="2.5" fill="#3b2416"/><circle cx="1" cy="7" r="3" fill="#3b2416"/></g>`;
+function jarG(pct){const full=pct>=1,h=130*Math.min(1,pct),y=190-h;
+ const pos=[[52,176],[90,180],[128,174],[70,154],[110,156],[50,132],[90,134],[130,130],[68,110],[110,108],[52,88],[90,86],[130,90],[70,66],[110,66]];
+ const extra=full?Math.min(5,Math.max(1,Math.ceil((pct-1)*5))):0;
+ return `<svg viewBox="0 0 220 225" role="img" aria-label="Frasco de galletas al ${Math.round(pct*100)}%"><defs><clipPath id="cjg"><path d="M30 55h120v130a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z"/></clipPath>${CK}</defs>
+ <g ${full?'transform="rotate(-32 40 40) translate(-22 -6)"':''}><rect x="48" y="22" width="84" height="20" rx="6" fill="#e4507a"/><rect x="40" y="40" width="100" height="14" rx="5" fill="#b83a5f"/></g>
+ <g clip-path="url(#cjg)"><rect class="jarfill" x="30" y="${y}" width="120" height="${h+20}" fill="rgba(224,168,78,.2)"/>${pos.filter(c=>c[1]>y-2).map(c=>`<use href="#ck" x="${c[0]}" y="${c[1]}"/>`).join('')}</g>
+ <path d="M30 55h120v130a14 14 0 0 1-14 14H44a14 14 0 0 1-14-14z" fill="none" stroke="var(--mute)" stroke-width="4"/><path d="M42 70v100" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+ ${full?`<use href="#ck" x="62" y="46"/><use href="#ck" x="94" y="40"/><use href="#ck" x="126" y="48"/><g class="fall"><use href="#ck" x="160" y="86"/></g><g class="fall2"><use href="#ck" x="172" y="140"/></g>
+ <ellipse cx="190" cy="214" rx="27" ry="6" fill="var(--line)"/>${Array.from({length:extra},(_,i)=>`<g class="${['fall','fall2','fall3'][i%3]}"><use href="#ck" transform="translate(190 ${204-i*9}) scale(.75 .45)"/></g>`).join('')}`:''}</svg>`}
+function vitrina(pct){const full=pct>=1,n=Math.round(Math.min(1,pct)*16);const cols=['#2f9e6a','#e0a84e','#e4507a','#3b82f6'];
+ const bt=(x,y,c,cls='',r=0)=>`<g class="${cls}"><g transform="translate(${x} ${y}) rotate(${r})"><rect x="-9" y="-28" width="18" height="26" rx="4" fill="${c}"/><rect x="-6" y="-33" width="12" height="6" rx="1.5" fill="#f4efe6" stroke="#9aa" stroke-width=".8"/><rect x="-7" y="-21" width="14" height="8" rx="1" fill="#fff" opacity=".85"/></g></g>`;
+ const shelves=[190,148,106,64];let b='';for(let i=0;i<n;i++){const sh=Math.floor(i/4),k=i%4;b+=bt(48+k*28,shelves[sh],cols[(i+sh)%4])}
+ return `<svg viewBox="0 -24 220 249" role="img" aria-label="Vitrina de vitaminas al ${Math.round(pct*100)}%">
+ <rect x="22" y="18" width="136" height="14" rx="4" fill="#1f5c8f"/><rect x="28" y="30" width="124" height="168" rx="6" fill="rgba(47,127,193,.10)" stroke="var(--mute)" stroke-width="4"/>
+ ${shelves.map(y=>`<rect x="30" y="${y-1}" width="120" height="5" fill="#1f5c8f" opacity=".7"/>`).join('')}
+ <path d="M38 40v140" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>${b}
+ <rect x="34" y="198" width="10" height="10" fill="#1f5c8f"/><rect x="136" y="198" width="10" height="10" fill="#1f5c8f"/>
+ ${full?bt(56,16,'#e4507a')+bt(86,16,'#3b82f6','fall')+bt(116,16,'#e0a84e','fall2')+bt(176,208,'#2f7fc1','fall',0)+bt(202,214,'#e4507a','fall3',80):''}</svg>`}
+const bars=(list,fmt)=>{const mx=Math.max(1,...list.map(x=>x.v));return list.length?list.map(x=>`<div class="bar"><div class="t"><span>${esc(x.k)}</span><b>${fmt(x.v)}</b></div><div class="tr"><div class="f" style="width:${Math.max(2,x.v/mx*100)}%"></div></div></div>`).join(''):'<div class="mute">Sin datos</div>'};
+const seg=(key,opts,cur)=>`<div class="seg">${opts.map(([k,t])=>`<button class="${cur===k?'on':''}" data-${key}="${k}">${t}</button>`).join('')}</div>`;
+function banner(){return local?`<div class="banner">Los datos se guardan en este celular. Haz una copia de seguridad en Ajustes de vez en cuando.</div>`:''}
+
+/* ---------- INICIO ---------- */
+function vInicio(){
+ const mes=hoy().slice(0,7);
+ const pm=S.pedidos.filter(p=>mesDe(p.fecha)===mes),vm=S.ventas.filter(v=>mesDe(v.fecha)===mes);
+ const gG=pm.reduce((a,p)=>a+ganG(p),0),gV=vm.reduce((a,v)=>a+ganV(v),0);
+ const meta=+S.cfg.meta||0,pct=meta?Math.max(0,gG)/meta:0;
+ const metaV=+S.cfg.metaV||0;let best=1;{const m={};S.ventas.forEach(v=>{const k=mesDe(v.fecha);m[k]=(m[k]||0)+ganV(v)});best=Math.max(1,...Object.values(m))}const pctV=metaV?Math.max(0,gV)/metaV:Math.max(0,gV)/best;
+ const clientes=[...new Set([...S.pedidos.filter(p=>saldoG(p)>0&&p.cliente).map(p=>p.cliente),...S.ventas.filter(v=>!v.socia&&saldoV(v)>0&&v.cliente).map(v=>v.cliente)])];
+ const debeCli=cid=>S.pedidos.filter(p=>p.cliente===cid).reduce((a,p)=>a+saldoG(p),0)+S.ventas.filter(v=>v.cliente===cid&&!v.socia).reduce((a,v)=>a+saldoV(v),0);
+ clientes.sort((a,b)=>debeCli(b)-debeCli(a));
+ const socs=S.socias.map(s=>({s,d:S.ventas.filter(v=>v.socia===s.id).reduce((a,v)=>a+saldoV(v),0)})).filter(x=>x.d>0);
+ const sinAsig=S.pedidos.filter(p=>!p.cliente&&saldoG(p)>0);
+ const porG=S.pedidos.reduce((a,p)=>a+saldoG(p),0),porV=S.ventas.reduce((a,v)=>a+saldoV(v),0);
+ celPend=[];if(meta&&pct>=1)celPend.push('g');if(metaV&&pctV>=1)celPend.push('v');
+ const txt=(m,p,g,lbl)=>m?(p>=1?`<div class="won">¡Meta cumplida! 🎉</div><div class="mute">${money(g)} · <b style="color:var(--ok)">+${money(g-m)} extra</b></div>`:`<div class="big">${Math.round(p*100)}%</div><div class="mute">${money(Math.max(0,g))} de ${money(m)}</div>`):`<div class="big">${money(g)}</div><div class="mute">${lbl}</div>`;
+ return `${banner()}${draftBanner('G')}${draftBanner('V')}<div class="jars">
+ <div class="jar">${jarG(meta?pct:0)}<div class="mute">🍪 Clases de Ismael</div>${txt(meta,pct,gG,'ganancia del mes')}${meta?'':`<button class="sm" data-go="ajustes" style="margin-top:6px">Poner meta</button>`}</div>
+ <div class="jar">${vitrina(pctV)}<div class="mute">💊 Mi ganancia</div>${txt(metaV,pctV,gV,'vitaminas este mes')}</div></div>
+ <div class="kpis"><div class="kpi"><span>Por cobrar galletas</span><b style="color:var(--bad)">${money(porG)}</b></div><div class="kpi"><span>Por cobrar vitaminas</span><b style="color:var(--bad)">${money(porV)}</b></div><div class="kpi"><span>Vendido este mes</span><b>${money(pm.reduce((a,p)=>a+totG(p),0)+vm.reduce((a,v)=>a+totV(v),0))}</b></div></div>
+ <div class="row" style="margin-bottom:12px"><button class="pri sp" data-act="nuevoG">+ Galletas</button><button class="pv sp" data-act="nuevoV">+ Vitaminas</button><button class="sp" data-act="difusion">📢 Difusión</button></div>
+ ${(()=>{const pa=porAcabarse();return pa.length?`<div class="card"><h3>⏰ Se les está acabando</h3>${pa.slice(0,10).map(x=>{const c=cli(x.v.cliente),pr=prod(x.it.p);return `<div class="line"><div class="row"><b class="sp">${esc(c.nombre)}</b><span class="mute">${x.quedan>0?'le quedan ~'+x.quedan+' días':x.quedan===0?'se acaba hoy':'se acabó hace '+(-x.quedan)+' días'}</span></div><div class="mute">${esc(pr.nombre)}</div><div class="row" style="margin-top:4px">${waBtn(c.tel,llenar(S.cfg.tplRec||TPL_REC,{nombre:c.nombre.split(' ')[0],producto:pr.nombre}),'Escribirle')}<button class="sm" data-act="recOk" data-id="${esc(x.v.id)}" data-i="${x.i}">Listo ✔</button></div></div>`}).join('')}</div>`:''})()}
+ ${(()=>{const bs=S.clientes.map(c=>({c,b:benefDe(c.id)})).filter(x=>x.b.disp>0);return bs.length?`<div class="card"><h3>🎁 Galletas a ${money(S.cfg.precioBenef)} por usar</h3>${bs.map(x=>`<button class="full" style="display:flex;justify-content:space-between;background:none;border-bottom:1px solid var(--line);border-radius:0;font-weight:600" data-act="verCli" data-id="${esc(x.c.id)}"><span>${esc(x.c.nombre)}</span><span>${x.b.disp} 🍪</span></button>`).join('')}<div class="mute" style="margin-top:6px">Se aplican solas en su próximo pedido.</div></div>`:''})()}
+ <div class="card"><h3>Clientas que deben</h3>
+ ${clientes.length?clientes.map(cid=>{const c=cli(cid);return `<div class="row line"><div class="sp"><b>${esc(c.nombre)}</b><div class="mute">${S.pedidos.some(p=>p.cliente===cid&&saldoG(p)>0)?'🍪 ':''}${S.ventas.some(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0)?'💊':''}</div></div><b>${money(debeCli(cid))}</b>${S.pedidos.some(p=>p.cliente===cid&&saldoG(p)>0)?waBtn(c.tel,msgCobroG(cid),'🍪 Cobrar'):''}${S.ventas.some(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0)?waBtn(c.tel,msgCobroV(cid),'💊 Cobrar'):''}</div>`}).join(''):'<div class="empty">Nadie debe nada 🙌</div>'}</div>
+ ${socs.length?`<div class="card"><h3>Socios que deben entregar</h3>${socs.map(x=>`<div class="row line"><b class="sp">${esc(x.s.nombre)}</b><b>${money(x.d)}</b>${waBtn(x.s.tel,msgSocia(x.s.id),'Cobrar')}</div>`).join('')}</div>`:''}
+ ${sinAsig.length?`<div class="card"><h3>Galletas con vendedores</h3>${S.vendedores.map(v=>{const d=sinAsig.filter(p=>p.vendedor===v.id).reduce((a,p)=>a+saldoG(p),0);return d?`<div class="row line"><span class="sp"><span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)}</span><b>${money(d)}</b></div>`:''}).join('')}</div>`:''}`}
+
+/* ---------- GALLETAS ---------- */
+function vGalletas(){
+ const s=sub.galletas;
+ return `${banner()}${draftBanner('G')}<div class="row"><h2 class="sp">🍪 Galletas</h2><button class="sm" data-act="pegar">📋 Pegar de WhatsApp</button><button class="pri" data-act="nuevoG">+ Clienta</button></div>
+ ${seg('subg',[['pedidos','Pedidos'],['proveedor','Proveedor'],['cajas','🎁 Cajas'],['vendedores','Vendedores'],['sabores','Sabores y precios']],s)}
+ ${s==='pedidos'?gPedidos():s==='proveedor'?gProveedor():s==='cajas'?gCajas():s==='vendedores'?gVendedores():gSabores()}`}
+const IDEAS_A=[{nombre:'Dulce compañía 💕',temporada:'Amor y amistad',contenido:'4 galletas, taza, carta y chocolatina en caja roja',gall:4},
+ {nombre:'Para la reina 👑',temporada:'Día de la madre',contenido:'6 galletas, taza "La mejor mamá", flor seca y carta',gall:6},
+ {nombre:'Caja navideña 🎄',temporada:'Navidad',contenido:'6 galletas, chocolate caliente para preparar, taza navideña y tarjeta',gall:6},
+ {nombre:'Cumple feliz 🎂',temporada:'Cumpleaños',contenido:'4 galletas con vela, globo pequeño, carta y bolsita de leche',gall:4},
+ {nombre:'Turno feliz 🩺',temporada:'Todo el año',contenido:'3 galletas, una gomita o vitamina y tarjeta "Para la que cuida a todos"',gall:3},
+ {nombre:'Mini detalle',temporada:'Todo el año',contenido:'2 galletas en caja pequeña con frase',gall:2}];
+const TEMPS=['Todo el año','Amor y amistad','Día de la madre','Día del padre','Navidad','Cumpleaños','Halloween','Grado','Día de la mujer'];
+function gCajas(){return `<p class="mute">Cajas y anchetas que se agregan a los pedidos y aparecen en el menú de las clientas.</p>
+ ${S.anchetas.map(a=>`<div class="card" style="${a.activa===false?'opacity:.55':''}"><div class="row"><b class="sp" style="font-size:17px">${esc(a.nombre)}</b><b>${money(a.precio)}</b></div>
+ <div class="mute">${esc(a.temporada||'Todo el año')} · ${+a.gall||0} galletas${a.activa===false?' · oculta':''}</div><div style="font-size:15px;margin-top:4px">${esc(a.contenido||'')}</div>
+ <div class="row" style="margin-top:8px"><button class="sm" data-act="editAnch" data-id="${esc(a.id)}">Editar</button></div></div>`).join('')||'<div class="card empty">Aún no hay cajas.</div>'}
+ <button class="pri full" data-act="editAnch">+ Nueva caja o ancheta</button>
+ <h3 style="margin-top:16px">💡 Ideas para crear</h3><div class="pick">${IDEAS_A.map((x,i)=>`<button data-act="ideaAnch" data-i="${i}">${esc(x.nombre)}</button>`).join('')}</div>`}
+function formAnch(a){form={k:'A',d:a?plain(a):{id:uid(),nombre:'',contenido:'',gall:6,costo:0,precio:0,temporada:'Todo el año',activa:true},nuevo:!a};drawAnch()}
+function drawAnch(){const a=form.d;const cg=(+a.gall||0)*costoProm();const ct=cg+(+a.costo||0);
+ openSheet(`${sheetHead(form.nuevo?'Nueva caja o ancheta':'Editar caja')}<label for="aN">Nombre</label><input id="aN" value="${esc(a.nombre)}" placeholder="Ej: Caja navideña">
+ <label for="aC">¿Qué trae?</label><textarea id="aC" rows="3">${esc(a.contenido)}</textarea>
+ <div class="row"><div class="sp"><label for="aG">Galletas que lleva</label><input id="aG" type="number" inputmode="numeric" value="${esc(a.gall)}"></div><div class="sp"><label for="aT">Temporada</label><select id="aT">${TEMPS.map(t=>`<option ${a.temporada===t?'selected':''}>${t}</option>`).join('')}</select></div></div>
+ <div class="row"><div class="sp"><label for="aCo">Costo de lo demás</label><input id="aCo" type="number" inputmode="numeric" value="${esc(a.costo)}" placeholder="caja, vaso, carta…"></div><div class="sp"><label for="aP">Precio de venta</label><input id="aP" type="number" inputmode="numeric" value="${esc(a.precio)}"></div></div>
+ <div class="sum" id="aRes"><div class="row"><span>Costo aprox. (galletas + lo demás)</span><b>${money(ct)}</b></div><div class="row"><span>Ganancia aprox.</span><b style="color:#9ff0c4">${money((+a.precio||0)-ct)}</b></div><small>Sin contar el envío del proveedor.</small></div>
+ <label class="chk"><input type="checkbox" id="aA" ${a.activa!==false?'checked':''}> Mostrarla en pedidos y en el menú</label>
+ <button class="pri full" style="margin-top:12px" data-act="guardarAnch">Guardar</button>${form.nuevo?'':`<button class="full" style="margin-top:8px" data-act="borrarAnch">Eliminar</button>`}`)}
+function readAnch(){const a=form.d;a.nombre=$('#aN').value.trim();a.contenido=$('#aC').value.trim();a.gall=+$('#aG').value||0;a.temporada=$('#aT').value;a.costo=+$('#aCo').value||0;a.precio=+$('#aP').value||0;a.activa=$('#aA').checked}
+/* recompra */
+const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function porAcabarse(){const last={};[...S.ventas].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(v=>(v.items||[]).forEach((it,i)=>{if(v.cliente)last[v.cliente+'|'+it.p]={v,i,it}}));
+ const out=[];for(const x of Object.values(last)){if(x.it.recOk)continue;const d=+prod(x.it.p).dias||30;const pasados=diasEntre(x.v.fecha,hoy());const quedan=d-pasados;if(quedan<=(+S.cfg.avisoRec||5)&&quedan>-60)out.push({...x,quedan})}
+ return out.sort((a,b)=>a.quedan-b.quedan)}
+/* fidelización */
+function verCli(id){const c=cli(id);const ps=S.pedidos.filter(p=>p.cliente===id),vs=S.ventas.filter(v=>v.cliente===id);const B=benefDe(id);
+ const fav=Object.entries(ps.reduce((m,p)=>{(p.items||[]).forEach(i=>m[sab(i.s).nombre]=(m[sab(i.s).nombre]||0)+i.n);return m},{})).sort((a,b)=>b[1]-a[1])[0];
+ const recs=recomendadas(id);const rp=c.recPor&&cli(c.recPor);const ops=[...ps,...vs].filter(x=>x.op&&x.op.e);
+ openSheet(`${sheetHead(esc(c.nombre))}<div class="mute">${esc(TIPOS[c.tipo]||'General')}${c.tel?' · '+esc(c.tel):''}${rp?' · la recomendó '+esc(rp.nombre):''}</div>
+ <div class="kpis k4" style="margin-top:10px"><div class="kpi"><span>🍪 Pedidos</span><b>${ps.length}</b></div><div class="kpi"><span>🍪 Galletas</span><b>${ps.reduce((a,p)=>a+nG(p),0)}</b></div><div class="kpi"><span>Gastado 🍪</span><b>${money(ps.reduce((a,p)=>a+totG(p),0))}</b></div><div class="kpi"><span>Gastado 💊</span><b>${money(vs.reduce((a,v)=>a+totV(v),0))}</b></div></div>
+ <div class="card">${fav?`<div>💛 Sabor favorito: <b>${esc(fav[0])}</b></div>`:''}<div>🔥 Racha: <b>${B.r.cons} pedido${B.r.cons===1?'':'s'} seguido${B.r.cons===1?'':'s'}</b></div>
+ <div>🎁 Galletas a ${money(S.cfg.precioBenef)} disponibles: <b>${B.disp}</b> <span class="mute">(ganó ${B.ref} por recomendar y ${B.racha} por racha; usó ${B.usados})</span></div>
+ <div>👭 Recomendó a: <b>${recs.length?recs.map(x=>esc(x.nombre)).join(', '):'nadie aún'}</b></div>
+ ${ops.length?`<div>⭐ Opiniones: ${ops.map(x=>'⭐'.repeat(x.op.e)+(x.op.c?' “'+esc(x.op.c)+'”':'')).join('<br>')}</div>`:''}</div>
+ <div class="row">${c.tel?waBtn(c.tel,'Hola '+c.nombre+' 🌸','WhatsApp','sp'):''}<button class="sm sp" data-act="editCli" data-id="${esc(id)}">Editar datos</button></div>`)}
+function opLink(k,id){const c=S.cfg;if(!c.menuUrl||!c.miWa)return '';const o=byId(k==='G'?'pedidos':'ventas',id);return String(c.menuUrl).replace(/#.*$/,'')+'#o='+k+'-'+id+'-'+encodeURIComponent(cli(o.cliente).nombre.split(' ')[0])}
+function msgOpinion(k,id){const o=byId(k==='G'?'pedidos':'ventas',id);const nm=cli(o.cliente).nombre.split(' ')[0];const lk=opLink(k,id);let t=S.cfg.tplEnc||TPL_ENC;if(t.startsWith('Hola {nombre} 🌸 ¿Qué tal te parecieron? Cuéntanos del 1 al 5'))t=TPL_ENC;
+ if(lk){if(!t.includes('{link}'))t+='\n\n{link}';return llenar(t,{nombre:nm,link:lk})}
+ return llenar(t.replace(/\n*[^\n]*\{link\}[^\n]*/,''),{nombre:nm,link:''})+'\n\nCópiame este mensaje y cambia las ☆ por ⭐ según tu calificación:\n☆☆☆☆☆\nComentario: '}
+function pedirOp(k,id){const o=byId(k==='G'?'pedidos':'ventas',id);const c=cli(o.cliente);openSheet(`<h2>✅ Entregado</h2><p>¿Le pides su opinión a <b>${esc(c.nombre)}</b>? Lo ideal es cuando ya lo haya probado.</p><div class="row"><button class="sp" data-act="opLuego">Más tarde</button><button class="pri sp" data-act="opinion" data-k="${k}" data-id="${esc(id)}">⭐ Pedir opinión</button></div>`)}
+function opinionSheet(k,id){const col=k==='G'?'pedidos':'ventas';const o=byId(col,id);const c=cli(o.cliente);form={k:'O',col,d:plain(o),e:o.op?o.op.e:0};const op=o.op||{};
+ openSheet(`${sheetHead('⭐ Opinión de '+esc(c.nombre))}<h3>1. Pídele su opinión</h3>${waBtn(c.tel,msgOpinion(k,id),'Enviar mensaje por WhatsApp','full')}<div class="mute" style="margin-top:4px">${S.cfg.menuUrl&&S.cfg.miWa?'Le llega un link donde pinta las estrellas ⭐ y escribe su comentario. Su respuesta te llega por WhatsApp: pégala con “📋 Pegar de WhatsApp” y se guarda sola.':'Cuando pongas el link del menú en Ajustes, le llegará una página para pintar las estrellas.'}</div>
+ <h3 style="margin-top:16px">2. Anota su respuesta</h3><div class="stars" id="oSt">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${form.e>=n?'on':''}" aria-label="${n} estrellas">★</button>`).join('')}</div>
+ <textarea id="oC" rows="3" placeholder="Lo que dijo la clienta">${esc(op.c||'')}</textarea>
+ <label class="chk"><input type="checkbox" id="oP" ${op.pub!==false?'checked':''}> Me dio permiso de publicarla</label>
+ <button class="pri full" style="margin-top:12px" data-act="oSave">Guardar opinión</button>${o.op&&o.op.e?`<button class="full" style="margin-top:8px" data-act="oCard" data-k="${k}" data-id="${esc(id)}">📸 Ver tarjeta para el estado</button>`:''}`)}
+function storyCard(k,id){const o=byId(k==='G'?'pedidos':'ventas',id);const c=cli(o.cliente);const v=k==='V';
+ openSheet(`${sheetHead('📸 Toma pantallazo')}<div class="story ${v?'v':''}"><div><div style="font-size:46px">${v?'💊':'🍪'}</div><div style="font:700 22px Fredoka,sans-serif">${v?'Lo que dicen de mis vitaminas':esc(S.cfg.nombre||'Isma Cookies')}</div><small>Lo que dicen nuestras clientas</small></div>
+ <div><div class="st">${'★'.repeat(o.op.e)}${'☆'.repeat(5-o.op.e)}</div>${o.op.c?`<q>${esc(o.op.c)}</q>`:''}<div style="margin-top:14px;font-weight:800">— ${esc(c.nombre.split(' ')[0])}${c.tipo&&c.tipo!=='general'?', '+esc(TIPOS[c.tipo]):''}</div></div>
+ <div><small>${v?'Pídelas por WhatsApp 💬':'Haz tu pedido por WhatsApp 💬'}</small><div style="font:600 16px Fredoka,sans-serif;margin-top:4px">${v?'Vitaminas con amor 💙':'Galletas New York hechas con amor 💛'}</div></div></div>
+ ${o.op.pub===false?'<p class="mute" style="text-align:center">⚠️ Esta clienta no dio permiso de publicarla.</p>':'<p class="mute" style="text-align:center">Toma pantallazo y súbelo a tu estado.</p>'}`)}
+/* difusión */
+function formD(){form={k:'D',step:1,msg:'Hola {nombre} 🌸 ',sel:new Set(),nums:'',fil:'todas',dq:'',queue:[],idx:0,env:new Set()};drawD()}
+function candD(){const f=form;return S.clientes.filter(c=>c.tel&&(f.fil==='todas'||(f.fil==='g'?S.pedidos.some(p=>p.cliente===c.id):S.ventas.some(v=>v.cliente===c.id)))&&(!f.dq||c.nombre.toLowerCase().includes(f.dq.toLowerCase()))).sort((a,b)=>a.nombre.localeCompare(b.nombre))}
+function readD(){if($('#dMsg'))form.msg=$('#dMsg').value;if($('#dNums'))form.nums=$('#dNums').value;if($('#dQ'))form.dq=$('#dQ').value}
+const persD=(m,n)=>llenar(m,{nombre:n||''}).replace(/ {2,}/g,' ').replace(/ ([,!?.])/g,'$1');
+function nuevosD(){return form.nums.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [t,...r]=l.split(',');return {nombre:r.join(',').trim(),tel:t.trim()}}).filter(x=>x.tel.replace(/\D/g,'').length>=7)}
+function drawD(){const f=form;
+ if(f.step===1){const cs=candD();const tot=f.sel.size+nuevosD().length;
+  openSheet(`${sheetHead('📢 Mensaje a varias')}<label for="dMsg">Mensaje</label><textarea id="dMsg" rows="6">${esc(f.msg)}</textarea><div class="mute">Escribe {nombre} donde quieras el nombre de cada una.</div>
+  <label>¿A quiénes?</label><div class="seg">${[['todas','Todas'],['g','🍪 Galletas'],['v','💊 Vitaminas']].map(([k,t])=>`<button class="${f.fil===k?'on':''}" data-dfil="${k}">${t}</button>`).join('')}</div>
+  <div class="row"><input class="sp" id="dQ" placeholder="Buscar…" value="${esc(f.dq)}"><button class="sm" data-act="dAll">Todas</button><button class="sm" data-act="dNone">Ninguna</button></div>
+  <div style="max-height:260px;overflow:auto;margin-top:6px">${cs.map(c=>`<label class="chk"><input type="checkbox" data-dsel="${esc(c.id)}" ${f.sel.has(c.id)?'checked':''}><span class="sp">${esc(c.nombre)}</span><span class="mute">${esc(c.tel)}</span></label>`).join('')||'<div class="mute">No hay clientas con WhatsApp guardado aquí.</div>'}</div>
+  <label for="dNums">Números nuevos (opcional)</label><textarea id="dNums" rows="3" placeholder="3001234567, Laura&#10;3109876543">${esc(f.nums)}</textarea><div class="mute">Uno por línea. Si quieres, pon coma y el nombre.</div>
+  <div class="card" style="margin-top:14px;background:#eaf7ef"><h3>📣 Enviar a todas a la vez</h3><p class="mute" style="margin:4px 0 8px">WhatsApp solo deja enviar a muchas de un solo toque con su <b>Lista de difusión</b>. Les llega a todas el mismo mensaje (sin el nombre de cada una).</p>
+ <ol style="margin:0 0 10px;padding-left:20px;font-size:15px"><li>${local?'Descarga los contactos y ábrelos para guardarlos en el celular (solo la primera vez).':'Copia los números y guárdalos en tus contactos (solo la primera vez).'}</li><li>En WhatsApp: <b>⋮ › Nueva difusión</b> (en iPhone: <b>Chats › Listas › Difusión</b>) y escoge a las clientas.</li><li>Copia el mensaje, pégalo en la lista y envía. Les llega a todas.</li></ol>
+ <div class="row">${local?'<button class="sm sp" data-act="dVcf">👥 Descargar contactos</button>':''}<button class="sm sp" data-act="dNums">📋 Copiar números</button><button class="sm sp wa" data-act="dCopy">📋 Copiar mensaje</button></div>
+ <div class="mute" style="margin-top:6px">Ojo: solo les llega a quienes también te tengan guardada a ti.</div></div>
+ <h3 style="margin-top:14px">💌 O uno por uno, con su nombre</h3><button class="pri full" data-act="dStart" id="dGo">Empezar envío (${tot})</button>`)}
+ else{const x=f.queue[f.idx];const m=persD(f.msg,x.nombre.split(' ')[0]);
+  openSheet(`${sheetHead('📢 Enviando '+(f.idx+1)+' de '+f.queue.length)}<div class="card"><b style="font-size:18px">${esc(x.nombre||x.tel)}</b><div class="mute">${esc(x.tel)}</div><pre style="margin-top:8px">${esc(m)}</pre>
+  <div class="row">${waBtn(x.tel,m,'Abrir chat y enviar','sp')}</div></div>
+  <div class="row"><button class="sp" data-act="dPrev" ${f.idx?'':'disabled'}>⬅ Anterior</button><button class="pri sp" data-act="dNext">${f.idx<f.queue.length-1?'Siguiente ➡':'Terminar ✔'}</button></div>
+  <div style="margin-top:12px">${f.queue.map((y,i)=>`<div class="mute">${f.env.has(i)?'✅':i===f.idx?'👉':'⬜'} ${esc(y.nombre||y.tel)}</div>`).join('')}</div>`)}}
+/* menú de clientas */
+const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function menuData(){const c=S.cfg;return {v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0])}}
+const menuHash=()=>{const t=JSON.stringify(menuData());let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
+const menuCorto=()=>String(S.cfg.menuUrl||'').replace(/#.*$/,'');
+function menuLinkLargo(){const c=S.cfg;const d={v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0])};
+ return String(c.menuUrl||'').replace(/#.*$/,'')+'#m='+b64u(JSON.stringify(d))}
+const menuLink=()=>menuCorto();
+const nz=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+function buscarNom(list,nom){const k=nz(nom);return list.find(x=>nz(x.nombre)===k)||list.find(x=>nz(x.nombre).includes(k)||k.includes(nz(x.nombre)))}
+function pegarOpinion(txt){const m=txt.match(/op:(G|V):([\w-]+)/);if(!m)return false;const col=m[1]==='G'?'pedidos':'ventas';const o=byId(col,m[2]);if(!o){toast('No encontré ese pedido');return true}
+ const n=(txt.match(/\((\d)\s*de\s*5\)/)||[])[1];const e=+n||((txt.match(/★/g)||[]).length);const c=((txt.match(/💬\s*(.+)/)||[])[1]||'').trim();
+ const d=plain(o);d.op={e:Math.min(5,Math.max(1,e||5)),c,pub:!/no publicar/i.test(txt),f:hoy()};put(col,d).then(()=>{toast('⭐ Opinión guardada');storyCard(m[1],d.id)});return true}
+function pegarPedido(txt){if(pegarOpinion(txt))return;const L=txt.replace(/\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const get=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return ''};
+ const ent=get(/entrega\s*:\s*(.+)/i),dir=get(/direcci\S*\s*:\s*(.+)/i),nombre=get(/nombre\s*:\s*(.+)/i),soy=get(/soy\s*:\s*(.+)/i),combo=get(/combo con\s*:\s*(.+)/i),rec=get(/recomend\S*\s*:\s*(.+)/i),nota=get(/nota\s*:\s*(.+)/i);
+ const items=[],anch=[],nohay=[];
+ for(const l of L){const m=l.match(/^[•\-·]\s*(\d+)\s*[x×]?\s*(.+)$/i);if(!m)continue;const n=+m[1],nm=m[2].trim();const sb=buscarNom(S.sabores,nm);if(sb){items.push({s:sb.id,n});continue}const an=buscarNom(S.anchetas,nm);if(an){anch.push({a:an.id,n,precio:+an.precio||0,gall:+an.gall||0,costo:+an.costo||0});continue}nohay.push(n+' '+nm)}
+ if(!nombre&&!items.length&&!anch.length){toast('No entendí el pedido. Pega el mensaje completo.');return}
+ formG(null,true);const f=form;f.cliNombre=nombre;const ex=S.clientes.find(c=>nz(c.nombre)===nz(nombre));if(ex){f.tel=ex.tel||'';f.tipo=ex.tipo||'general'}
+ const tp=Object.entries(TIPOS).find(([k,t])=>nz(t)===nz(soy)||(soy&&nz(t).includes(nz(soy))));if(tp&&!ex)f.tipo=tp[0];
+ f.d.items=items;f.d.anch=anch;if(ent)f.d.entrega=/con domicilio/i.test(ent)?'dom':'rec';if(dir)f.d.dir=dir;if(rec&&!ex)f.rec=rec;
+ let nt=nota;if(combo){const cc=S.clientes.find(c=>nz(c.nombre)===nz(combo));const l=loteAbierto();const pp=cc&&l&&S.pedidos.find(p=>p.cliente===cc.id&&p.lote===l.id);if(pp)f.d.combo=pp.id;else nt=(nt?nt+' · ':'')+'Combo con '+combo+' (aún no tiene pedido)'}
+ if(nohay.length)nt=(nt?nt+' · ':'')+'No encontré: '+nohay.join(', ');if(nt)f.d.nota=nt;
+ drawG();toast('Pedido cargado ✔ Revísalo y guarda')}
+function gExtra(vit){const src=vit?S.ventas:S.pedidos;const ops=src.filter(x=>x.op&&x.op.e).sort((a,b)=>(b.op.f||'').localeCompare(a.op.f||''));let h='';
+ if(ops.length){const avg=ops.reduce((a,x)=>a+x.op.e,0)/ops.length;h+=`<div class="card"><h3>⭐ Opiniones</h3><div class="big" style="font-size:28px">${avg.toFixed(1)} <span style="color:#f5b301">★</span></div><div class="mute">${ops.length} opiniones</div>
+  ${ops.slice(0,6).map(x=>`<div class="line"><div class="row"><b class="sp">${esc(cli(x.cliente).nombre)}</b><span style="color:#f5b301">${'★'.repeat(x.op.e)}</span><button class="sm" data-act="oCard" data-k="${vit?'V':'G'}" data-id="${esc(x.id)}">📸</button></div>${x.op.c?`<div class="mute">“${esc(x.op.c)}”</div>`:''}</div>`).join('')}</div>`}
+ if(!vit){const rs=S.clientes.map(c=>({c,r:rachaDe(c.id).cons})).filter(x=>x.r>=2).sort((a,b)=>b.r-a.r).slice(0,8);
+  if(rs.length)h+=`<div class="card"><h3>🔥 Rachas</h3>${rs.map(x=>`<button class="full" style="display:flex;justify-content:space-between;background:none;border-bottom:1px solid var(--line);border-radius:0;font-weight:600" data-act="verCli" data-id="${esc(x.c.id)}"><span>${esc(x.c.nombre)}</span><span>${x.r} pedidos seguidos 🔥</span></button>`).join('')}</div>`;
+  const rc=S.clientes.map(c=>({c,n:recomendadas(c.id).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,8);
+  if(rc.length)h+=`<div class="card"><h3>👭 Las que más recomiendan</h3>${rc.map(x=>`<button class="full" style="display:flex;justify-content:space-between;background:none;border-bottom:1px solid var(--line);border-radius:0;font-weight:600" data-act="verCli" data-id="${esc(x.c.id)}"><span>${esc(x.c.nombre)}</span><span>${x.n} amiga${x.n>1?'s':''}</span></button>`).join('')}</div>`}
+ return h}
+const entTxt=x=>x.entrega==='dom'?'🛵 Domicilio'+(x.dir?': '+x.dir:''):x.entrega==='rec'?'🏠 Recoge':'';
+const entFields=d=>`<label>🚚 Entrega</label><div class="pick"><button class="${d.entrega!=='dom'?'on':''}" data-ent="rec">🏠 Sin domicilio (recoge)</button><button class="${d.entrega==='dom'?'on':''}" data-ent="dom">🛵 Con domicilio</button></div>${d.entrega==='dom'?`<input id="fDir" value="${esc(d.dir||'')}" placeholder="Dirección, barrio o lugar de entrega" style="margin-top:8px">`:''}`;
+function cardPedido(p){const [e,c]=estado(totG(p),pag(p));const v=vend(p.vendedor);const n=nG(p);const cl=cli(p.cliente);const cx=socioCombo(p);
+ return `<div class="card ped" style="border-left-color:${esc(v.color)}"><div class="row"><b class="sp" style="font-size:17px">${esc(p.cliente?cl.nombre:'Para vender: '+v.nombre)}${p.op?` <span style="font-size:13px">${'⭐'.repeat(p.op.e)}</span>`:''}</b>${cx?`<span class="chip" style="background:#fde7ef;color:#b83a5f">👯 Combo</span>`:''}${(()=>{const r=p.cliente?rachaDe(p.cliente).cons:0;return r>=2?`<span class="chip" style="background:#fff1d6;color:#a15c00">🔥 ${r} seguidos</span>`:''})()}<span class="chip ${p.entregado?'c-ok':'c-warn'}">${p.entregado?'Entregado':'Por entregar'}</span><span class="chip ${c}">${e}</span></div>
+ <div class="items">${fechaCorta(p.fecha)} · <span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)} · ${esc(detG(p))}${p.revisar?' · <b style="color:var(--warn)">por revisar</b>':''}${entTxt(p)?`<div>${esc(entTxt(p))}</div>`:''}</div>
+ <div><span class="tot">${money(totG(p))}</span> <span class="mute">${n?n+' × '+money(puG(p))+(cx&&puG(p)<precioU(n)?' combo':puG(p)<precioU(1)?' promo':''):''}${benN(p)?' · 🎁 '+benN(p)+' a '+money(S.cfg.precioBenef):''}</span>${p.nota?`<div class="mute">📝 ${esc(p.nota)}</div>`:''}${pag(p)>0&&saldoG(p)>0?`<div class="mute">Abonó ${money(pag(p))} · falta <b style="color:var(--bad)">${money(saldoG(p))}</b></div>`:''}</div>
+ ${p.frase?`<div class="frase">“${esc(p.frase)}”</div>`:''}
+ <div class="row" style="margin-top:8px">${saldoG(p)>0?`<button class="sm pri" data-act="pagoG" data-id="${esc(p.id)}">Registrar pago</button>${p.cliente?waBtn(cl.tel,msgCobroG(p.cliente)):''}`:''}${p.frase?`<button class="sm" data-act="copiar" data-t="${esc(p.frase)}">Copiar frase</button>`:''}<button class="sm" data-act="entregarG" data-id="${esc(p.id)}">${p.entregado?'No entregado':'Entregado ✔'}</button><button class="sm" data-act="opinion" data-k="G" data-id="${esc(p.id)}" aria-label="Opinión">⭐</button><button class="sm" data-act="editG" data-id="${esc(p.id)}">Editar</button><button class="sm" data-act="borrarG" data-id="${esc(p.id)}">Eliminar</button></div></div>`}
+function lotePick(col,key,abierto){const ls=lotesOrd(col).reverse();if(!ls.length)return {sel:'',html:''};
+ let sel=loteSel[key];if(sel!=='todos'&&!ls.some(l=>l.id===sel))sel=(abierto()||ls[0]).id;
+ return {sel,html:`<div class="seg">${ls.map(l=>`<button class="${sel===l.id?'on':''}" data-lote="${key}:${esc(l.id)}">Pedido #${numL(col,l.id)}${l.estado==='abierto'?' · actual':''}</button>`).join('')}<button class="${sel==='todos'?'on':''}" data-lote="${key}:todos">Todos</button></div>`}}
+function grupos(list,saldo,total,card){const deb=list.filter(x=>saldo(x)>0&&saldo(x)>=total(x)),ab=list.filter(x=>saldo(x)>0&&saldo(x)<total(x)),pg=list.filter(x=>saldo(x)===0);
+ const sec=(t,c,arr)=>arr.length?`<div class="sec"><span class="chip ${c}">${t}</span><span class="mute">${arr.length}</span></div>${arr.map(card).join('')}`:'';
+ return sec('Deben','c-bad',deb)+sec('Abonaron','c-warn',ab)+sec('Pagaron','c-ok',pg)}
+const estOk=(x,saldo,total)=>!estFil||(estFil==='deben'?saldo(x)>0&&saldo(x)>=total(x):estFil==='abono'?saldo(x)>0&&saldo(x)<total(x):saldo(x)===0);
+const estSeg=()=>`<div class="seg">${[['','Todas'],['deben','🔴 Deben'],['abono','🟡 Abonaron'],['pago','🟢 Pagaron']].map(([k,t])=>`<button class="${estFil===k?'on':''}" data-est="${k}">${t}</button>`).join('')}</div>`;
+function gruposG(list){const seen=new Set(),items=[];
+ for(const p of list){if(seen.has(p.id))continue;seen.add(p.id);const x=socioCombo(p);const y=x&&list.find(z=>z.id===x.id);if(y){seen.add(y.id);items.push([p,y])}else items.push([p])}
+ const st=p=>saldoG(p)===0?2:saldoG(p)<totG(p)?1:0;const stI=it=>Math.min(...it.map(st));
+ const card=it=>it.length===1?cardPedido(it[0]):`<div style="border:2px dashed #e4507a;border-radius:20px;padding:8px 8px 0;margin-bottom:12px;background:rgba(228,80,122,.05)"><div class="row" style="padding:2px 6px 8px"><b class="sp">👯 Combo</b><span class="mute">${nG(it[0])+nG(it[1])} galletas juntas · ${money(puG(it[0]))} c/u</span></div>${it.map(cardPedido).join('')}</div>`;
+ const sec=(t,c,k)=>{const a=items.filter(it=>stI(it)===k);return a.length?`<div class="sec"><span class="chip ${c}">${t}</span><span class="mute">${a.reduce((x,it)=>x+it.length,0)}</span></div>${a.map(card).join('')}`:''};
+ return sec('Deben','c-bad',0)+sec('Abonaron','c-warn',1)+sec('Pagaron','c-ok',2)}
+function gPedidos(){const lp=lotePick('lotes','g',loteAbierto);
+ let ps=[...S.pedidos].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ if(lp.sel&&lp.sel!=='todos')ps=ps.filter(p=>p.lote===lp.sel);
+ const base=ps;
+ if(vendFil)ps=ps.filter(p=>(p.vendedor||'')===vendFil);ps=ps.filter(p=>estOk(p,saldoG,totG));if(entFil)ps=ps.filter(p=>!p.entregado);
+ if(q)ps=ps.filter(p=>cli(p.cliente).nombre.toLowerCase().includes(q.toLowerCase()));
+ const l=lp.sel&&lp.sel!=='todos'?byId('lotes',lp.sel):null;
+ const head=`<div class="lote"><div class="row"><b class="sp" style="font:600 20px Fredoka,sans-serif">${l?'Pedido #'+numL('lotes',l.id):'Todos los pedidos'}</b>${l?`<span class="chip" style="background:rgba(255,255,255,.15);color:#fff">${l.estado==='abierto'?'Abierto':'Ya pedido'}</span>`:''}</div>
+ ${l?`<small style="color:#e8cfae">Desde ${fechaCorta(l.fecha)}</small><div style="margin-top:4px;font-size:15px">${descLote(datosLote(l))}</div>`:''}<div class="g"><div>Galletas<b>${base.reduce((a,p)=>a+nG(p),0)}</b></div><div>Vendido<b>${money(base.reduce((a,p)=>a+totG(p),0))}</b></div>
+ <div>Por cobrar<b style="color:#ffb3b3">${money(base.reduce((a,p)=>a+saldoG(p),0))}</b></div><div>Ganancia<b style="color:#9ff0c4">${money(base.reduce((a,p)=>a+ganG(p),0))}</b></div></div>${l?`<button class="sm full pri" style="margin-top:10px" data-act="nuevoG" data-dest="${esc(l.id)}">+ Agregar clienta a este pedido</button>${l.estado!=='abierto'?'<small style="color:#e8cfae;display:block;margin-top:6px">Este pedido ya se le pidió al proveedor. Si agregas algo, avísale del cambio.</small>':''}`:''}</div>`;
+ return `${lp.html}${S.pedidos.length?head:''}<input id="buscar" placeholder="Buscar clienta…" value="${esc(q)}" style="margin-bottom:10px">${estSeg()}${seg('entf',[['','Entregados y no'],['pend','🚚 Solo por entregar']],entFil)}
+ ${S.vendedores.length?`<div class="seg"><button class="${vendFil===''?'on':''}" data-vf="">Todos</button>${S.vendedores.map(v=>`<button class="${vendFil===v.id?'on':''}" data-vf="${esc(v.id)}"><span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)}</button>`).join('')}</div>`:''}
+ ${ps.length?gruposG(ps):`<div class="empty">${S.pedidos.length?'No hay pedidos aquí.':'Aún no hay clientas en este pedido. Toca “+ Clienta”.'}</div>`}`}
+function datosLote(l){const ps=pedLote(l.id),t=totSab(ps),na=ps.reduce((a,p)=>a+nAnch(p),0);if(na)t.push({s:'',n:na,nombre:'Surtidas (para cajas)',surt:1});const n=t.reduce((a,x)=>a+x.n,0),cg=t.reduce((a,x)=>a+x.n*(x.surt?costoProm():(+sab(x.s).costo||0)),0),env=+l.envio||0,ven=ps.reduce((a,p)=>a+totG(p),0),cob=ps.reduce((a,p)=>a+Math.min(pag(p),totG(p)),0);
+ return {ps,t,n,cg,env,tot:cg+env,ven,cob,porc:ven-cob,gan:ps.reduce((a,p)=>a+ganG(p),0)}}
+const descLote=d=>`${d.n} galleta${d.n===1?'':'s'} ${money(d.cg)} + ${money(d.env)} de envío: <b>${money(d.tot)}</b>`;
+function verLote(id){const l=byId('lotes',id),d=datosLote(l);
+ openSheet(`${sheetHead('Pedido #'+numL('lotes',id))}${l.estado!=='abierto'?`<button class="sm full pri" style="margin-bottom:8px" data-act="nuevoG" data-dest="${esc(id)}">+ Agregar clienta a este pedido</button>`:''}<div class="mute">${fechaCorta(l.fecha)} · ${l.estado==='abierto'?'Abierto':'Ya pedido al proveedor'} · ${d.ps.length} clientas</div>
+ <h3 style="margin-top:12px">Lo que se pidió</h3><table>${d.t.map(x=>`<tr><td>${esc(x.nombre)}</td><td class="r"><b>${x.n}</b></td><td class="r mute">${money(x.n*(x.surt?costoProm():(+sab(x.s).costo||0)))}</td></tr>`).join('')}</table>
+ <div class="sum"><div class="row"><span>${d.n} galletas</span><b>${money(d.cg)}</b></div><div class="row"><span>Envío</span><b>${money(d.env)}</b></div><div class="row"><span>Pagado al proveedor</span><b>${money(d.tot)}</b></div>
+ <div class="row"><span>Vendido</span><b>${money(d.ven)}</b></div><div class="row"><span>Cobrado</span><b>${money(d.cob)}</b></div><div class="row"><span>Falta por cobrar</span><b style="color:#ffb3b3">${money(d.porc)}</b></div><div class="row"><span>Ganancia para Ismael</span><b style="color:#9ff0c4">${money(d.gan)}</b></div></div>
+ <h3>Clientas</h3>${d.ps.map(p=>{const [e,c]=estado(totG(p),pag(p));const v=vend(p.vendedor);return `<div class="line"><div class="row"><b class="sp"><span class="dot" style="background:${esc(v.color)}"></span>${esc(p.cliente?cli(p.cliente).nombre:'Para vender: '+v.nombre)}</b><b>${money(totG(p))}</b><span class="chip ${c}">${e}</span></div><div class="mute">${esc(detG(p))}${entTxt(p)?' · '+esc(entTxt(p)):''}${p.entregado?' · ✅ entregado':''}</div></div>`}).join('')}
+ <div class="row" style="margin-top:12px">${waBtn(S.cfg.telProvG,msgProvG(l),'Enviar pedido actualizado','sp')}</div>`)}
+function gProveedor(){const l=loteAbierto();const hist=S.lotes.filter(x=>x.estado==='enviado').sort((a,b)=>a.fecha<b.fecha?1:-1);let h='';
+ if(!l||!pedLote(l.id).length)h+=`<div class="card empty">Cuando registres pedidos, aquí se suman solos por sabor para pedirlos al proveedor.</div>`;
+ else{const D0=datosLote(l),ps=D0.ps,t=D0.t,n=D0.n,ven=D0.ven,tot=D0.tot;
+  h+=`<div class="card"><h3>Pedido #${numL('lotes',l.id)} (actual)</h3><div class="mute">Desde ${fechaCorta(l.fecha)} · ${ps.length} clientas</div><div style="margin-top:4px">${descLote(datosLote(l))}</div>
+  <table style="margin:8px 0">${t.map(x=>`<tr><td>${esc(x.nombre)}</td><td class="r"><b>${x.n}</b></td></tr>`).join('')}<tr><td><b>Total galletas</b></td><td class="r"><b>${n}</b></td></tr></table>
+  <label for="envioL">Costo del envío de este pedido</label><input id="envioL" data-live type="number" inputmode="numeric" value="${esc(l.envio)}">
+  <div class="sum"><div class="row"><span>Envío por galleta</span><b>${money(n?(+l.envio||0)/n:0)}</b></div><div class="row"><span>A pagar al proveedor</span><b>${money(tot)}</b></div><div class="row"><span>Vendido</span><b>${money(ven)}</b></div><div class="row"><span>Ganancia para Ismael</span><b style="color:#9ff0c4">${money(D0.gan)}</b></div></div>
+  <div class="row">${waBtn(S.cfg.telProvG,msgProvG(l),'Enviar pedido por WhatsApp','sp')}</div>
+  <p class="mute">El mensaje solo lleva el total por sabor, sin nombres de clientas.${S.cfg.telProvG?'':' Pon el WhatsApp del proveedor en Ajustes.'}</p>
+  <button class="full" data-act="verLote" data-id="${esc(l.id)}" style="margin-bottom:8px">Ver detalle completo</button><button class="full" data-act="cerrarLote">Ya lo pedí: empezar pedido nuevo</button></div>`}
+ if(hist.length)h+=`<h3 style="margin-top:16px">Pedidos anteriores</h3>`+hist.map(x=>{const d=datosLote(x);return `<button class="card full" style="display:block;text-align:left;font-weight:400;height:auto;padding:12px 16px" data-act="verLote" data-id="${esc(x.id)}"><div class="row"><b class="sp">Pedido #${numL('lotes',x.id)} · ${fechaCorta(x.fecha)}</b><span class="mute">Ver detalle ›</span></div><div style="font-size:15px;margin-top:2px">${descLote(d)}</div><div class="mute">Ganancia ${money(d.gan)}${d.porc>0?' · falta cobrar '+money(d.porc):''}</div></button>`}).join('');
+ return h}
+function gVendedores(){return `<p class="mute">La familia que ayuda a vender. Toda la ganancia es para Ismael; aquí solo se ve cuánto ha movido cada uno.</p>
+ ${S.vendedores.map(v=>{const ps=S.pedidos.filter(p=>p.vendedor===v.id);const n=ps.reduce((a,p)=>a+nG(p),0),t=ps.reduce((a,p)=>a+totG(p),0),d=ps.reduce((a,p)=>a+saldoG(p),0);
+  return `<div class="card" style="border-left:6px solid ${esc(v.color)}"><div class="row"><b class="sp" style="font-size:17px">${esc(v.nombre)}</b><button class="sm" data-act="editVend" data-id="${esc(v.id)}">Editar</button></div>
+  <div class="mute">${n} galletas · vendido ${money(t)} · ${d?`<b style="color:var(--bad)">falta ${money(d)}</b>`:'todo cobrado'}</div></div>`}).join('')}
+ <button class="full" data-act="editVend">+ Agregar vendedor</button>`}
+function gSabores(){const c=S.cfg;return `<div class="card"><h3>Sabores y costo</h3><p class="mute">Lo que les cuesta cada galleta al proveedor, sin envío.</p>
+ ${S.sabores.map(s=>`<div class="row" style="margin-bottom:8px"><input class="sp" data-live data-sab="${esc(s.id)}" data-f="nombre" value="${esc(s.nombre)}" aria-label="Sabor"><input style="width:105px" data-live type="number" inputmode="numeric" data-sab="${esc(s.id)}" data-f="costo" value="${esc(s.costo)}" aria-label="Costo"><button class="sm" data-act="borrarSab" data-id="${esc(s.id)}" aria-label="Quitar">✕</button></div>`).join('')||'<p>Aún no hay sabores.</p>'}
+ <div class="row"><input class="sp" id="nSab" placeholder="Nuevo sabor"><input style="width:105px" id="nCos" type="number" inputmode="numeric" placeholder="Costo"><button class="pri sm" data-act="addSab">Agregar</button></div></div>
+ <div class="card"><h3>Precios al público</h3><p class="mute">Según el total de galletas del pedido.</p>
+ ${(c.precios||[]).map((t,i)=>`<div class="row" style="margin-bottom:8px"><span>Desde</span><input style="width:72px" data-live type="number" data-tier="${i}" data-f="min" value="${esc(t.min)}"><span>und a</span><input class="sp" data-live type="number" data-tier="${i}" data-f="p" value="${esc(t.p)}"></div>`).join('')}</div>
+ <div class="card"><h3>Proveedor de galletas</h3><label for="cfPG">WhatsApp</label><input id="cfPG" data-live data-cfg="telProvG" inputmode="tel" value="${esc(c.telProvG)}" placeholder="3001234567">
+ <label for="cfEnv">Envío habitual</label><input id="cfEnv" data-live data-cfg="envio" type="number" inputmode="numeric" value="${esc(c.envio)}"></div>`}
+
+/* ---------- VITAMINAS ---------- */
+function vVitaminas(){const s=sub.vitaminas;
+ return `<div class="vitm">${banner()}${draftBanner('V')}<div class="row"><h2 class="sp">💊 Vitaminas</h2><button class="sm" data-act="pegar">📋 Pegar opinión</button><button class="pv" data-act="nuevoV">+ Agregar pedido</button></div>
+ ${seg('subv',[['ventas','Ventas'],['pedir','Pedir'],['productos','Productos'],['socias','Socios'],['provs','Proveedores']],s)}
+ ${s==='ventas'?vVentas():s==='pedir'?vPedir():s==='productos'?vProductos():s==='socias'?vSocias():vProvs()}</div>`}
+function cardVenta(v){const [e,c]=estado(aRecibir(v),pag(v));const so=v.socia?socia(v.socia):null;const cl=cli(v.cliente);
+ return `<div class="card ped" style="border-left-color:${esc(socColor(so))}"><div class="row"><b style="font-size:17px">${esc(cl.nombre)}</b>${socChip(so)}<span class="sp"></span><span class="chip ${v.entregado?'c-ok':'c-warn'}">${v.entregado?'Entregado':'Por entregar'}</span><span class="chip ${c}">${e}</span></div>
+ <div class="items">${fechaCorta(v.fecha)} · ${esc(detV(v))}${v.revisar?' · <b style="color:var(--warn)">por revisar</b>':''}${entTxt(v)?`<div>${esc(entTxt(v))}</div>`:''}</div>
+ <div><span class="tot">${money(totV(v))}</span> <span class="mute">${v.descPct?'con '+v.descPct+'% desc. · ':''}ganancia ${money(ganV(v))}${so?' · comisión '+money(comV(v)):''}</span>
+ ${pag(v)>0&&saldoV(v)>0?`<div class="mute">Abonó ${money(pag(v))} · falta <b style="color:var(--bad)">${money(saldoV(v))}</b></div>`:''}${so&&saldoV(v)>0?`<div class="mute">${esc(so.nombre)} te entrega ${money(saldoV(v))}</div>`:''}</div>
+ <div class="row" style="margin-top:8px">${saldoV(v)>0?`<button class="sm pv" data-act="pagoV" data-id="${esc(v.id)}">Registrar pago</button>${so?waBtn(so.tel,msgSocia(so.id)):waBtn(cl.tel,msgCobroV(v.cliente))}`:''}
+ <button class="sm" data-act="opinion" data-k="V" data-id="${esc(v.id)}" aria-label="Opinión">⭐${v.op&&v.op.e?v.op.e:''}</button><button class="sm" data-act="entregar" data-id="${esc(v.id)}">${v.entregado?'No entregado':'Entregado ✔'}</button><button class="sm" data-act="editV" data-id="${esc(v.id)}">Editar</button><button class="sm" data-act="borrarV" data-id="${esc(v.id)}">Eliminar</button></div></div>`}
+function porProveedor(vs){const m={};
+ for(const v of vs)for(const it of v.items||[]){const k=prod(it.p).prov||'';const g=(m[k]=m[k]||{});(g[v.id]=g[v.id]||{v,its:[]}).its.push(it)}
+ const ks=Object.keys(m).sort((a,b)=>(a?0:1)-(b?0:1)||prov(a).nombre.localeCompare(prov(b).nombre));
+ if(!ks.length)return '';
+ return ks.map(k=>{const rows=Object.values(m[k]);const all=rows.flatMap(r=>r.its);const nU=all.reduce((a,i)=>a+i.n,0),cos=all.reduce((a,i)=>a+i.n*i.costo,0),ven=rows.reduce((a,r)=>a+r.its.reduce((b,i)=>b+i.n*pE(r.v,i),0),0);
+  return `<div class="card"><div class="row"><h3 class="sp" style="margin:0">${esc(prov(k).nombre)}</h3><b>${money(ven)}</b></div><div class="mute">${nU} producto${nU===1?'':'s'} · te cuesta${nU===1?'':'n'} ${money(cos)}</div>
+  ${rows.map(({v,its})=>{const [e,c]=estado(aRecibir(v),pag(v));const so=v.socia?socia(v.socia):null;return `<button class="full" style="display:block;text-align:left;background:none;border-top:1px solid var(--line);border-radius:0;padding:8px 0 8px 10px;height:auto;font-weight:400;border-left:5px solid ${esc(socColor(so))};margin:2px 0" data-act="verVenta" data-id="${esc(v.id)}">
+   <div class="row"><b>${esc(cli(v.cliente).nombre)}</b>${socChip(so)}<span class="sp"></span><b>${money(its.reduce((a,i)=>a+i.n*pE(v,i),0))}</b><span class="chip ${c}">${e}</span></div>
+   <div class="mute">${esc(its.map(i=>(i.n>1?i.n+' ':'')+prod(i.p).nombre).join(', '))}${v.entregado?' · entregado ✔':''}</div></button>`}).join('')}</div>`}).join('')}
+function vVentas(){const lp=lotePick('lotesV','v',loteVAbierto);
+ let vs=[...S.ventas].sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ if(lp.sel&&lp.sel!=='todos')vs=vs.filter(v=>v.lote===lp.sel);
+ const base=vs;if(filtro==='entregar')vs=vs.filter(v=>!v.entregado);vs=vs.filter(v=>estOk(v,saldoV,aRecibir));
+ if(q)vs=vs.filter(v=>cli(v.cliente).nombre.toLowerCase().includes(q.toLowerCase())||detV(v).toLowerCase().includes(q.toLowerCase()));
+ const l=lp.sel&&lp.sel!=='todos'?byId('lotesV',lp.sel):null;
+ const head=`<div class="lote"><div class="row"><b class="sp" style="font:600 20px Fredoka,sans-serif">${l?'Pedido #'+numL('lotesV',l.id):'Todas las ventas'}</b>${l?`<span class="chip" style="background:rgba(255,255,255,.15);color:#fff">${l.estado!=='cerrado'?'Abierto':'Cerrado'}</span>`:''}</div>
+ ${l?`<small style="color:#d6e8f7">Desde ${fechaCorta(l.fecha)}</small>`:''}<div class="g"><div>Vendido<b>${money(base.reduce((a,v)=>a+totV(v),0))}</b></div><div>Por cobrar<b style="color:#ffb3b3">${money(base.reduce((a,v)=>a+saldoV(v),0))}</b></div>
+ <div>Por entregar<b>${base.filter(v=>!v.entregado).length}</b></div><div>Tu ganancia<b style="color:#9ff0c4">${money(base.reduce((a,v)=>a+ganV(v),0))}</b></div></div>
+ ${l?`<button class="sm full pv" style="margin-top:10px;background:#2f7fc1" data-act="nuevoV" data-dest="${esc(l.id)}">+ Agregar clienta a este pedido</button>`:''}${l&&l.estado!=='cerrado'?`<button class="sm full" style="margin-top:8px;background:rgba(255,255,255,.15);color:#fff" data-act="cerrarLoteV">Cerrar pedido #${numL('lotesV',l.id)} y empezar otro</button>`:''}${l&&l.estado==='cerrado'?`<button class="sm full" style="margin-top:8px;background:rgba(255,255,255,.15);color:#fff" data-act="reabrirV" data-id="${esc(l.id)}">Reabrir pedido #${numL('lotesV',l.id)}</button>`:''}</div>`;
+ return `${lp.html}${S.ventas.length?head:''}<input id="buscar" placeholder="Buscar clienta o producto…" value="${esc(q)}" style="margin-bottom:10px">
+ ${estSeg()}${seg('filtro',[['todos','Entregadas y no'],['entregar','Solo por entregar']],filtro)}
+ ${seg('modo',[['prov','Por proveedor'],['cli','Por clienta']],vModo)}${vs.length?(vModo==='prov'?porProveedor(vs):grupos(vs,saldoV,aRecibir,cardVenta)):`<div class="empty">${S.ventas.length?'Nada aquí.':'Aún no hay ventas. Primero agrega productos y proveedores.'}</div>`}`}
+function vPedir(){const m=pendProv();const ks=Object.keys(m);
+ if(!ks.length)return `<div class="card empty">No hay productos pendientes por pedir. Cada venta nueva aparece aquí, separada por proveedor.</div>`;
+ return `<p class="mute">Lo que falta pedir, separado por proveedor. El mensaje no lleva nombres de clientas.</p>`+ks.map(pid=>{const list=m[pid],p=prov(pid);const t={};list.forEach(x=>t[x.it.p]=(t[x.it.p]||0)+x.it.n);
+  return `<div class="card"><h3>${esc(p.nombre)}</h3><table>${Object.entries(t).map(([k,n])=>`<tr><td>${esc(prod(k).nombre)}</td><td class="r"><b>${n}</b></td></tr>`).join('')}</table>
+  <div class="mute" style="margin:6px 0">Costo total ${money(list.reduce((a,x)=>a+x.it.n*x.it.costo,0))}</div>
+  <div class="row">${waBtn(p.tel,msgProvV(pid,list),'Enviar por WhatsApp','sp')}</div>
+  <button class="full" style="margin-top:8px" data-act="pedidoProv" data-id="${esc(pid)}">Ya lo pedí</button></div>`}).join('')}
+function vProductos(){const ps=[...S.productos].filter(p=>!q||p.nombre.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ return `<div class="row" style="margin-bottom:10px"><input class="sp" id="buscar" placeholder="Buscar producto…" value="${esc(q)}"><button class="pv" data-act="editProd">+ Producto</button></div>
+ ${ps.length?ps.map(p=>{const mg=margen(+p.precio,+p.costo);return `<div class="card"><div class="row"><b class="sp" style="font-size:17px">${esc(p.nombre)}</b><b>${money(p.precio)}</b></div>
+ <div class="mute">${esc(prov(p.prov).nombre)} · ⏰ dura ${+p.dias||30} días · costo ${money(p.costo)} · ganas ${money(p.precio-p.costo)} (${Math.round(mg)}%) · comisión ${money(comU(+p.precio,+p.costo))}</div>
+ <div class="row" style="margin-top:8px"><button class="sm" data-act="comparar" data-id="${esc(p.id)}">Comparar precios</button><button class="sm" data-act="editProd" data-id="${esc(p.id)}">Editar</button></div></div>`}).join(''):'<div class="empty">Aún no hay productos.</div>'}`}
+function vSocias(){return `<p class="mute">Comisión: ${money(S.cfg.comBaja)} si ganas ${S.cfg.comUmbral}% o menos; ${money(S.cfg.comAlta)} si ganas más. Las clientas le pagan al socio y él te entrega lo tuyo.</p>
+ ${S.socias.map(s=>{const vs=S.ventas.filter(v=>v.socia===s.id);const d=vs.reduce((a,v)=>a+saldoV(v),0),com=vs.reduce((a,v)=>a+comV(v),0);
+  return `<div class="card" style="border-left:6px solid ${esc(socColor(s))}"><div class="row"><b class="sp" style="font-size:17px"><span class="dot" style="background:${esc(socColor(s))}"></span>${esc(s.nombre)}</b><button class="sm" data-act="editSoc" data-id="${esc(s.id)}">Editar</button></div>
+  <div class="mute">${vs.length} ventas · vendió ${money(vs.reduce((a,v)=>a+totV(v),0))} · su comisión ${money(com)}</div>
+  ${d?`<div style="margin:6px 0">Te debe entregar <b style="color:var(--bad)">${money(d)}</b></div><div class="row"><button class="sm pv" data-act="pagoSoc" data-id="${esc(s.id)}">Registrar lo que entregó</button>${waBtn(s.tel,msgSocia(s.id))}</div>`:'<div class="mute">Al día ✔</div>'}</div>`}).join('')}
+ <button class="full" data-act="editSoc">+ Agregar socio</button>`}
+function vProvs(){return S.provs.map(p=>`<div class="card row"><div class="sp"><b>${esc(p.nombre)}</b><div class="mute">${esc(p.tel||'sin WhatsApp')} · ${S.productos.filter(x=>x.prov===p.id).length} productos</div></div><button class="sm" data-act="editProv" data-id="${esc(p.id)}">Editar</button></div>`).join('')+`<button class="full" data-act="editProv">+ Agregar proveedor</button>`}
+
+/* ---------- GRÁFICOS ---------- */
+function vGraficos(){const vit=sub.graf==='v';
+ const months=[];const d=new Date();for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+pad(x.getMonth()+1))}
+ const src=vit?S.ventas:S.pedidos,tot=vit?totV:totG,gan=vit?ganV:ganG;
+ const vm=months.map(m=>({m,v:src.filter(p=>mesDe(p.fecha)===m).reduce((a,p)=>a+tot(p),0)}));const mx=Math.max(1,...vm.map(x=>x.v));
+ const ps=src.filter(p=>enRango(p.fecha));
+ const venta=ps.reduce((a,p)=>a+tot(p),0),g=ps.reduce((a,p)=>a+gan(p),0);
+ const cl={};for(const p of ps){const k=cli(p.cliente).nombre;cl[k]=(cl[k]||0)+tot(p)}
+ const top=Object.entries(cl).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v).slice(0,6);
+ let extra='';
+ if(!vit){const sabs=totSab(ps).map(x=>({k:x.nombre,v:x.n}));const gs={};for(const p of ps){const e=envioU(p.lote),pu=precioU(nG(p));for(const it of p.items||[])if(it.n){const k=sab(it.s).nombre;gs[k]=(gs[k]||0)+it.n*(pu-(+sab(it.s).costo||0)-e)}}
+  const vv={};for(const p of ps){const k=vend(p.vendedor).nombre;vv[k]=(vv[k]||0)+nG(p)}
+  extra=`<div class="card"><h3>Lo más vendido</h3>${bars(sabs,v=>v+' und')}</div><div class="card"><h3>Qué sabor deja más</h3>${bars(Object.entries(gs).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v),money)}</div><div class="card"><h3>Galletas por vendedor</h3>${bars(Object.entries(vv).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v),v=>v+' und')}</div>`}
+ else{const pr={},gp={},gs={};for(const v of ps){for(const it of v.items||[]){const nm=prod(it.p).nombre;pr[nm]=(pr[nm]||0)+it.n;const pv=prov(prod(it.p).prov).nombre;gp[pv]=(gp[pv]||0)+it.n*(pE(v,it)-it.costo-(v.socia?comU(pE(v,it),it.costo):0))}const sn=v.socia?(socia(v.socia)||{nombre:'Socio'}).nombre:'Yo';gs[sn]=(gs[sn]||0)+totV(v)}
+  const L=o=>Object.entries(o).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v);
+  extra=`<div class="card"><h3>Lo más vendido</h3>${bars(L(pr).slice(0,8),v=>v+' und')}</div><div class="card"><h3>Ganancia por proveedor</h3>${bars(L(gp),money)}</div><div class="card"><h3>Ventas por socio</h3>${bars(L(gs),money)}</div>`}
+ extra+=gExtra(vit);
+ return `<div class="${vit?'vitm':''}"><h2>Cómo va el negocio</h2>${seg('graf',[['g','🍪 Galletas'],['v','💊 Vitaminas']],sub.graf)}
+ <div class="card"><h3>Ventas por mes</h3><div class="cols">${vm.map(x=>`<div><span class="mute" style="font-size:11px;white-space:nowrap">${x.v?Math.round(x.v/1000)+'k':''}</span><i style="height:${x.v/mx*115}px"></i><span>${mesNombre(x.m)}</span></div>`).join('')}</div></div>
+ ${seg('rango',[['mes','Este mes'],['ant','Mes pasado'],['todo','Todo']],rango)}
+ <div class="kpis k4"><div class="kpi"><span>Vendido</span><b>${money(venta)}</b></div><div class="kpi"><span>Ganancia</span><b>${money(g)}</b></div><div class="kpi"><span>Pedidos al proveedor</span><b>${new Set(ps.map(p=>p.lote).filter(Boolean)).size}</b></div><div class="kpi"><span>Clientas atendidas</span><b>${ps.length}</b></div></div>
+ ${ps.length?extra+`<div class="card"><h3>Mejores clientas</h3>${bars(top,money)}</div>`:'<div class="card empty">No hay ventas en este periodo.</div>'}</div>`}
+
+/* ---------- AJUSTES ---------- */
+function vAjustes(){const c=S.cfg;const cls=[...S.clientes].filter(x=>!q||x.nombre.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+ return `<h2>Ajustes</h2>
+ <div class="card"><h3>📲 Menú para clientas</h3><p class="mute">Las clientas escogen sus galletas y el pedido te llega por WhatsApp.</p>
+ <label for="cfWa">Tu WhatsApp (donde te llegan los pedidos)</label><input id="cfWa" data-live data-cfg="miWa" inputmode="tel" value="${esc(c.miWa)}" placeholder="3001234567">
+ <label for="cfMu">Link de tu menú (te lo da Andrés)</label><input id="cfMu" data-live data-cfg="menuUrl" value="${esc(c.menuUrl)}" placeholder="https://….github.io/isma/">
+ <div class="row" style="margin-top:10px"><button class="sp" data-act="menuCopy">📋 Copiar link</button>${c.menuUrl&&c.miWa?waBtn('','Hola 🌸 Aquí puedes hacer tu pedido de galletas 🍪👇\n'+menuLink(),'Compartir','sp'):''}</div>
+ ${c.menuUrl&&c.miWa?(c.menuPub===menuHash()?`<div class="mute" style="margin-top:8px">✅ El menú en internet está al día.</div>`:`<div class="banner" style="margin-top:10px"><b>⚠️ ${c.menuPub?'Cambiaste sabores, precios o cajas':'Falta subir el menú'}</b><div>Hay que actualizar el archivo <b>menu.json</b> en GitHub para que las clientas vean lo nuevo.</div>
+ <div class="row" style="margin-top:8px">${local?'<button class="sm sp" data-act="menuJson">⬇️ Descargar menu.json</button>':''}<button class="sm sp" data-act="menuJsonCopy">📋 Copiar contenido</button></div><button class="sm full" style="margin-top:8px" data-act="menuPub">Ya lo subí ✔</button></div>`):''}</div>
+ <div class="card"><h3>🎁 Fidelización</h3><div class="row"><span class="sp">Precio de la galleta de regalo</span><input style="width:110px" data-live data-cfg="precioBenef" type="number" value="${esc(c.precioBenef)}"></div>
+ <div class="row" style="margin-top:8px"><span class="sp">Racha: pedidos seguidos para ganarla</span><input style="width:80px" data-live data-cfg="rachaN" type="number" value="${esc(c.rachaN)}"></div>
+ <div class="row" style="margin-top:8px"><span class="sp">Combo 2 clientas desde</span><input style="width:70px" data-live data-cfg="comboMin" type="number" value="${esc(c.comboMin)}"><span>a</span><input style="width:100px" data-live data-cfg="comboPrecio" type="number" value="${esc(c.comboPrecio)}"></div>
+ <p class="mute">Cada amiga que recomienda y compra = 1 galleta de regalo.</p></div>
+ <div class="card"><h3>⏰ Recompra de vitaminas</h3><div class="row"><span class="sp">Avisarme cuántos días antes</span><input style="width:80px" data-live data-cfg="avisoRec" type="number" value="${esc(c.avisoRec)}"></div>
+ <label for="tR">Mensaje</label><textarea id="tR" data-live data-cfg="tplRec" rows="4">${esc(c.tplRec)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplRec">Volver al original</button></div>
+ <div class="card"><h3>⭐ Mensaje para pedir opinión</h3><textarea id="tE" data-live data-cfg="tplEnc" rows="4">${esc(c.tplEnc)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplEnc">Volver al original</button></div>
+ <div class="card"><h3>Mensaje de cobro 🍪 galletas</h3><textarea id="tG" data-live data-cfg="tplG" rows="9">${esc(c.tplG)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplG">Volver al mensaje original</button></div>
+ <div class="card"><h3>Mensaje de cobro 💊 vitaminas</h3><textarea id="tV" data-live data-cfg="tplV" rows="9">${esc(c.tplV)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplV">Volver al mensaje original</button>
+ <p class="mute">Palabras que se cambian solas: {nombre}, {cantidad}, {sabores}, {productos}, {valor}, {abonado}, {saldo} y {linea_abono} (solo aparece si la clienta ya abonó).</p></div>
+ <div class="card"><h3>Socios</h3><label for="cfC">Cuenta para que los socios te paguen</label><textarea id="cfC" data-live data-cfg="cuenta" rows="3" placeholder="Nequi 300 000 0000 – Manuela">${esc(c.cuenta)}</textarea>
+ </div>
+ <div class="card"><h3>Metas del mes</h3><label for="cfM">🍪 Clases de Ismael (cuánto hay que juntar)</label><input id="cfM" data-live data-cfg="meta" type="number" inputmode="numeric" value="${esc(c.meta||'')}" placeholder="Ej. 250000">
+ <label for="cfMV">💊 Mi meta de vitaminas (opcional)</label><input id="cfMV" data-live data-cfg="metaV" type="number" inputmode="numeric" value="${esc(c.metaV||'')}" placeholder="Ej. 500000"></div>
+ <div class="card"><h3>Descuento por cantidad 💊</h3><div class="row"><span>Desde</span><input style="width:70px" data-live data-cfg="descMin" type="number" value="${esc(c.descMin)}"><span>vitaminas en una venta,</span><input style="width:70px" data-live data-cfg="descPct" type="number" value="${esc(c.descPct)}"><span>% de descuento</span></div><p class="mute">Pon 0 para no usarlo.</p></div>
+ <div class="card"><h3>Comisión de socios</h3><div class="row"><span>Si gano más del</span><input style="width:70px" data-live data-cfg="comUmbral" type="number" value="${esc(c.comUmbral)}"><span>%</span></div>
+ <div class="row" style="margin-top:8px"><span class="sp">pago</span><input style="width:120px" data-live data-cfg="comAlta" type="number" value="${esc(c.comAlta)}"></div><div class="row" style="margin-top:8px"><span class="sp">si no, pago</span><input style="width:120px" data-live data-cfg="comBaja" type="number" value="${esc(c.comBaja)}"></div></div>
+ <div class="card"><h3>Tiendas para comparar precios</h3>${(c.tiendas||[]).map((t,i)=>`<div class="row line"><b class="sp">${esc(t.n)}</b><button class="sm" data-act="borrarTienda" data-i="${i}">Quitar</button></div>`).join('')}
+ <p class="mute">Para agregar una: busca “magnesio” en la página de la tienda, copia el link y pégalo aquí.</p>
+ <input id="tN" placeholder="Nombre de la tienda"><input id="tU" placeholder="Link de la búsqueda" style="margin-top:8px"><button class="pv full" style="margin-top:8px" data-act="addTienda">Guardar tienda</button></div>
+ <div class="card"><h3>Mis frases</h3><p class="mute">Agrega frases propias a cualquier categoría.</p><select id="fCat">${Object.entries({...TIPOS,...OCASIONES}).filter(([k])=>k).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
+ <input id="fTxt" placeholder="Escribe la frase" style="margin-top:8px"><button class="pri full" style="margin-top:8px" data-act="addFrase">Agregar frase</button>
+ ${Object.entries(c.frasesExtra||{}).flatMap(([k,l])=>l.map((f,i)=>`<div class="row line"><span class="sp">${esc(f)} <span class="mute">(${esc(TIPOS[k]||OCASIONES[k]||k)})</span></span><button class="sm" data-act="borrarFrase" data-k="${esc(k)}" data-i="${i}">✕</button></div>`)).join('')}</div>
+ <details class="card"><summary>Clientas (${S.clientes.length})</summary><input id="buscar" placeholder="Buscar…" value="${esc(q)}" style="margin:6px 0 10px">
+ ${cls.slice(0,150).map(x=>`<div class="row line"><div class="sp"><b>${esc(x.nombre)}</b><div class="mute">${esc(TIPOS[x.tipo]||'General')}${x.tel?' · '+esc(x.tel):''}</div></div><button class="sm" data-act="verCli" data-id="${esc(x.id)}">Ver</button><button class="sm" data-act="editCli" data-id="${esc(x.id)}">Editar</button></div>`).join('')}</details>
+ <div class="card"><h3>Nombre del negocio</h3><input data-live data-cfg="nombre" value="${esc(c.nombre)}" aria-label="Nombre"></div>
+ <div class="card"><h3>Copia de seguridad</h3><p class="mute">${local?'Los datos viven solo en este navegador. Descarga una copia cada semana y guárdala en tu correo o en WhatsApp.':'Tus datos se guardan en línea. Igual puedes guardar una copia cuando quieras.'}</p>
+ ${local?'<button class="full pri" data-act="descargar">⬇️ Descargar copia (archivo)</button>':''}<button class="full" style="margin-top:8px" data-act="backup">📋 Copiar copia como texto</button>
+ <label for="restFile">Restaurar desde un archivo de copia</label><input id="restFile" type="file">
+ <label for="rest">…o pega aquí la copia en texto</label><textarea id="rest" rows="3" placeholder="Pega aquí la copia"></textarea><button class="full" style="margin-top:8px" data-act="restaurar">Restaurar</button></div>`}
+
+/* ---------- render ---------- */
+function render(){const a=document.activeElement;
+ if(a&&a.hasAttribute&&a.hasAttribute('data-live'))return;
+ const f={inicio:vInicio,galletas:vGalletas,vitaminas:vVitaminas,graficos:vGraficos,ajustes:vAjustes}[view];
+ const wasBuscar=a&&a.id==='buscar',pos=wasBuscar?a.selectionStart:0;
+ $('#app').innerHTML=f();
+ if(view==='inicio')for(const k of celPend){const key='isma-cel-'+hoy().slice(0,7)+'-'+k;let seen=celebrado.has(key);try{seen=seen||localStorage.getItem(key)}catch(e){}if(!seen){celebrado.add(key);try{localStorage.setItem(key,'1')}catch(e){}celebrar(k)}}
+ if(wasBuscar){const b=$('#buscar');if(b){b.focus();try{b.setSelectionRange(pos,pos)}catch(e){}}}
+ const vit=view==='vitaminas'||(view==='graficos'&&sub.graf==='v');
+ $('#hdr').classList.toggle('vit',vit);document.body.className=view==='galletas'?'t-g':view==='vitaminas'?'t-v':'';$('#bizName').textContent=S.cfg.nombre||'Isma Cookies';
+ document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.go===view);b.classList.toggle('v',vit)});
+}
+
+/* ---------- hojas ---------- */
+function openSheet(h){$('#sheetBody').innerHTML=h;$('#sheet').classList.add('open')}
+const DK=k=>'isma-borrador-'+k;const memDraft={};
+function getDraft(k){try{const j=localStorage.getItem(DK(k));if(j)return JSON.parse(j)}catch(e){}return memDraft[k]||null}
+function setDraft(k,o){const j=JSON.stringify(o);memDraft[k]=o;try{if(localStorage.getItem(DK(k))!==j)localStorage.setItem(DK(k),j)}catch(e){}}
+function clearDraft(k){delete memDraft[k];try{localStorage.removeItem(DK(k))}catch(e){}}
+function saveDraft(){const f=form;if(!f||!f.nuevo||(f.k!=='G'&&f.k!=='V')||!$('#sheet').classList.contains('open')||!$('#fCli'))return;
+ try{if(f.k==='G'){readCli(f);const oc=$('#fOc');if(oc)f.d.ocasion=oc.value}else readV()}catch(e){return}
+ const lleno=(f.d.items||[]).some(i=>i.n>0)||(f.cliNombre||'').trim();if(!lleno)return;
+ setDraft(f.k,{d:f.d,cliNombre:f.cliNombre,tel:f.tel,tipo:f.tipo,abono:f.abono,np:f.np||null,t:Date.now()})}
+function draftBanner(k){const b=getDraft(k);if(!b)return '';const nm=(b.cliNombre||'').trim()||'sin nombre';const n=(b.d.items||[]).reduce((a,i)=>a+(+i.n||0),0);
+ return `<div class="banner" style="background:color-mix(in srgb,var(--dough) 25%,#fff)"><b>📝 ${k==='G'?'Pedido de galletas':'Pedido de vitaminas'} sin terminar</b><div>${esc(nm)} · ${n} ${k==='G'?'galletas':'productos'}</div>
+ <div class="row" style="margin-top:8px"><button class="sm ${k==='G'?'pri':'pv'} sp" data-act="contDraft" data-k="${k}">Continuar</button><button class="sm sp" data-act="descDraft" data-k="${k}">Descartar</button></div></div>`}
+function closeSheet(){saveDraft();$('#sheet').classList.remove('open');form=null}
+function closeSheetSinBorrador(){$('#sheet').classList.remove('open');form=null}
+setInterval(saveDraft,2500);addEventListener('pagehide',saveDraft);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveDraft()});
+const sheetHead=t=>`<div class="row" style="margin-bottom:6px"><h2 class="sp" style="margin:0">${t}</h2><button class="sm" data-act="cerrar">Cerrar</button></div>`;
+function confirmar(t,txt,act,id,extra=''){openSheet(`<h2>${t}</h2><p class="mute">${txt}</p><div class="row"><button class="sp" data-act="cerrar">Cancelar</button><button class="sp danger" data-act="${act}" data-id="${esc(id||'')}" ${extra}>Sí</button></div>`)}
+function cliFields(f){const names=[...S.clientes].sort((a,b)=>a.nombre.localeCompare(b.nombre));const ex=S.clientes.find(c=>c.nombre.toLowerCase()===(f.cliNombre||'').trim().toLowerCase());
+ return `<label for="fCli">Clienta${f.opcional?' (opcional si es para un vendedor)':''}</label><input id="fCli" list="dlCli" value="${esc(f.cliNombre)}" autocomplete="off" placeholder="Nombre"><datalist id="dlCli">${names.map(c=>`<option value="${esc(c.nombre)}">`).join('')}</datalist>
+ <div class="row"><div class="sp"><label for="fTel">WhatsApp</label><input id="fTel" inputmode="tel" value="${esc(f.tel)}" placeholder="3001234567"></div><div class="sp"><label for="fTipo">¿Quién es?</label><select id="fTipo">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${f.tipo===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+ <div id="cliNew" data-k="${ex?(ex.recPor?'r':'e'):'n'}"><div class="mute">${ex?'Ya es clienta ✔':f.cliNombre?'Clienta nueva: se guarda al guardar.':''}</div>${ex&&ex.recPor?`<div style="margin-top:6px">👭 La recomendó <b>${esc(cli(ex.recPor).nombre)}</b></div>`:`<label for="fRec">👭 ¿Quién la recomendó? (opcional)</label><input id="fRec" list="dlCli" value="${esc(f.rec||'')}" autocomplete="off" placeholder="Nombre y apellido de quien la mandó">`}</div>`}
+function readCli(f){const g=i=>$('#'+i);if(!g('fCli'))return;if(g('fDir'))f.d.dir=g('fDir').value;if(g('fNota'))f.d.nota=g('fNota').value;if(g('fCombo'))f.d.combo=g('fCombo').value;f.cliNombre=g('fCli').value;if(g('fRec'))f.rec=g('fRec').value;f.tel=g('fTel').value;f.tipo=g('fTipo').value;if(g('fFec'))f.fecha=g('fFec').value;if(g('fAb'))f.abono=g('fAb').value}
+async function saveCli(f){const nm=(f.cliNombre||'').trim();if(!nm)return'';let c=S.clientes.find(x=>x.nombre.toLowerCase()===nm.toLowerCase());
+ if(!c){const rp=(f.rec||'').trim()&&S.clientes.find(x=>x.nombre.toLowerCase()===f.rec.trim().toLowerCase());c={id:uid(),nombre:nm,tel:f.tel||'',tipo:f.tipo||'general'};if(rp)c.recPor=rp.id;await put('clientes',c);if(rp)toast('👭 '+rp.nombre+' ganó 1 galleta a '+money(S.cfg.precioBenef))}
+ else{const rp=!c.recPor&&(f.rec||'').trim()&&S.clientes.find(x=>x.nombre.toLowerCase()===f.rec.trim().toLowerCase()&&x.id!==c.id);
+  if((f.tel&&f.tel!==c.tel)||(f.tipo&&f.tipo!==c.tipo)||rp){c={...c,tel:f.tel||c.tel,tipo:f.tipo||c.tipo};if(rp)c.recPor=rp.id;await put('clientes',c);if(rp)toast('👭 '+rp.nombre+' ganó 1 galleta a '+money(S.cfg.precioBenef))}}return c.id}
+
+/* galletas */
+function formG(p,fresh){if(!p&&!fresh){const b=getDraft('G');if(b){form={k:'G',nuevo:true,opcional:true,...b,borrador:true};form.redraw=drawG;drawG();return}}const c=p?cli(p.cliente):null;
+ form={k:'G',d:p?plain(p):{id:uid(),fecha:hoy(),items:[],pagos:[],creado:Date.now(),vendedor:(S.vendedores.find(v=>/manu/i.test(v.nombre))||S.vendedores[0]||{}).id||'',ocasion:''},nuevo:!p,
+  cliNombre:p&&p.cliente?c.nombre:'',tel:c?c.tel:'',tipo:c?c.tipo:'general',abono:'',opcional:true};
+ form.origCombo=p?p.combo||'':'';form.redraw=drawG;drawG()}
+function fraseCat(){const f=form;return f.d.ocasion||f.tipo||'general'}
+function puForm(p,tl){const b=precioU(nG(p));const x=p.combo&&byId('pedidos',p.combo);if(x&&x.lote===tl&&nG(p)+nG(x)>=(+S.cfg.comboMin||10))return Math.min(b,+S.cfg.comboPrecio||7000);return b}
+function drawG(partial){const f=form,p=f.d,n=nG(p);p.anch=p.anch||[];
+ const tl=p.lote||p.loteDest||(loteAbierto()||{}).id;const pu=puForm(p,tl);
+ const cidF=(S.clientes.find(c=>c.nombre.toLowerCase()===(f.cliNombre||'').trim().toLowerCase())||{}).id;
+ const B=benefDe(cidF,p.id);p.benef=(!p.noBenef&&B.disp>0)?Math.min(B.disp,n):0;
+ const pb=+S.cfg.precioBenef||5000,bn=p.benef,ta=totAnch(p),tot=(n-bn)*pu+bn*pb+ta;
+ const xC=p.combo&&byId('pedidos',p.combo);const cMin=+S.cfg.comboMin||10;
+ const opC=S.pedidos.filter(x=>x.lote===tl&&x.id!==p.id&&x.cliente&&(!x.combo||x.combo===p.id||!socioCombo(x)));
+ const anchs=S.anchetas.filter(a=>a.activa!==false||p.anch.some(x=>x.a===a.id));
+ if(!p.frase)p.frase=pickFrase(fraseCat(),ultimaFrase(p.cliente));
+ const H=(`${sheetHead(f.nuevo?'Clienta en el Pedido #'+(f.d.loteDest&&byId('lotes',f.d.loteDest)?numL('lotes',f.d.loteDest):numActual('lotes',loteAbierto)):'Editar clienta del pedido')}${f.borrador?`<div class="banner" style="margin:6px 0">📝 Borrador recuperado <button class="sm" style="margin-left:6px" data-act="descDraft" data-k="G" data-abrir="1">Empezar de cero</button></div>`:''}
+ <label>¿Quién vendió?</label><div class="pick">${S.vendedores.map(v=>`<button class="${p.vendedor===v.id?'on':''}" data-vend="${esc(v.id)}" style="background:color-mix(in srgb,${esc(v.color)} 22%,transparent)"><span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)}</button>`).join('')||'<span class="mute">Agrega vendedores en Galletas › Vendedores</span>'}</div>
+ ${cliFields(f)}
+ <div class="row"><div class="sp"><label for="fFec">Fecha</label><input id="fFec" type="date" value="${esc(p.fecha)}"></div><div class="sp"><label for="fOc">Ocasión</label><select id="fOc">${Object.entries(OCASIONES).map(([k,t])=>`<option value="${k}" ${p.ocasion===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
+ <div id="benefBox">${cidF&&(B.disp>0||B.r.cons>0||B.ref>0)?`<div class="banner" style="background:#fff4d6;margin-top:10px">${B.disp>0?`<b>🎁 Tiene ${B.disp} galleta${B.disp>1?'s':''} a ${money(pb)}</b> <span class="mute">(${[B.ref?B.ref+' por recomendar':'',B.racha?B.racha+' por racha':''].filter(Boolean).join(', ')}${B.usados?', ya usó '+B.usados:''})</span><div>${p.noBenef?'No se usan en este pedido.':bn?'En este pedido se aplican '+bn+(B.disp>bn?' y le quedan '+(B.disp-bn)+' para el próximo':''):'Agrega galletas para aplicarlas.'}</div><button class="sm" style="margin-top:6px" data-act="togBenef">${p.noBenef?'Usarlas en este pedido':'No usar ahora'}</button>`:''}
+ ${B.r.cons>0?`<div style="margin-top:4px">🔥 Lleva ${B.r.cons} pedido${B.r.cons>1?'s':''} seguido${B.r.cons>1?'s':''}${B.r.run===(+S.cfg.rachaN||3)-1?' · <b>con este gana 1 galleta a '+money(pb)+' para el próximo</b>':''}</div>`:''}</div>`:''}</div>
+ <label>Sabores</label>${S.sabores.length?S.sabores.map(s=>{const it=p.items.find(i=>i.s===s.id);return `<div class="step"><span class="sp">${esc(s.nombre)}</span><button data-q="-1" data-s="${esc(s.id)}" aria-label="Menos">−</button><span class="n">${it?it.n:0}</span><button data-q="1" data-s="${esc(s.id)}" aria-label="Más">+</button></div>`}).join(''):'<p class="mute">Agrega sabores en Galletas › Sabores.</p>'}
+ ${anchs.length?`<label>🎁 Cajas y anchetas</label>${anchs.map(a=>{const x=p.anch.find(z=>z.a===a.id);return `<div class="step"><span class="sp">${esc(a.nombre)}<small class="mute" style="display:block">${money(a.precio)} · ${+a.gall||0} galletas</small></span><button data-qa="-1" data-a="${esc(a.id)}" aria-label="Menos">−</button><span class="n">${x?x.n:0}</span><button data-qa="1" data-a="${esc(a.id)}" aria-label="Más">+</button></div>`}).join('')}`:''}
+ <label for="fCombo">👯 Combo con otra clienta (opcional)</label><select id="fCombo"><option value="">Sin combo</option>${opC.map(x=>`<option value="${esc(x.id)}" ${p.combo===x.id?'selected':''}>${esc(cli(x.cliente).nombre)} · ${nG(x)} galletas</option>`).join('')}</select>${!opC.length&&!xC?`<div class="mute" style="margin-top:4px">Aquí salen las clientas de este pedido. Si la amiga aún no está, guarda con <b>“Guardar y agregar su amiga en combo”</b>.</div>`:''}
+ ${xC?`<div class="mute" style="margin-top:4px">${n+nG(xC)>=cMin?'✅ Juntas suman '+(n+nG(xC))+' galletas: a las dos les queda a '+money(Math.min(precioU(n),+S.cfg.comboPrecio||7000))+' c/u':'Juntas suman '+(n+nG(xC))+'. Les faltan '+(cMin-n-nG(xC))+' para el combo a '+money(S.cfg.comboPrecio)}</div>`:''}
+ ${entFields(p)}
+ <label for="fNota">📝 Nota (opcional)</label><input id="fNota" value="${esc(p.nota||'')}" placeholder="Ej: entregar el viernes en el hospital">
+ <div class="sum" id="gSum">${n?`<div class="row"><span>${n-bn} galletas × ${money(pu)}${xC&&pu<precioU(n)?' (combo)':pu<precioU(1)?' (promo)':''}</span><b>${money((n-bn)*pu)}</b></div>`:''}${bn?`<div class="row"><span>🎁 ${bn} × ${money(pb)} (beneficio)</span><b>${money(bn*pb)}</b></div>`:''}${ta?`<div class="row"><span>Cajas y anchetas</span><b>${money(ta)}</b></div>`:''}<div class="row"><span>Total</span><b>${money(tot)}</b></div>
+ ${n>0&&n<12?`<small>Con ${12-n} más quedan a ${money(precioU(12))} c/u</small>`:n>=12&&n<20?`<small>Con ${20-n} más quedan a ${money(precioU(20))} c/u</small>`:''}</div>
+ <label>Frase para la bolsa</label><div class="frase">“${esc(p.frase)}”</div><div class="row"><button class="sm sp" data-act="otraFrase">Otra frase</button><button class="sm sp" data-act="copiar" data-t="${esc(p.frase)}">Copiar</button></div>
+ ${f.nuevo?`<label for="fAb">Abono o pago ahora (opcional)</label><input id="fAb" type="number" inputmode="numeric" value="${esc(f.abono)}" placeholder="0">`:''}
+ <button class="pri full" style="margin-top:14px" data-act="guardarG">Guardar</button>${f.nuevo?`<button class="full" style="margin-top:8px" data-act="guardarG" data-otra="1">Guardar y agregar otra clienta</button>${!p.combo?`<button class="full" style="margin-top:8px;background:#fde7ef;color:#b83a5f" data-act="guardarG" data-otra="1" data-combo="1">👯 Guardar y agregar su amiga en combo</button>`:''}`:''}`);
+ if(partial){const t=document.createElement('div');t.innerHTML=H;for(const id of ['benefBox','gSum','cliNew']){const a=$('#'+id),b=t.querySelector('#'+id);if(a&&b&&(id!=='cliNew'||a.dataset.k!==b.dataset.k)){a.innerHTML=b.innerHTML;a.dataset.k=b.dataset.k||''}}}else openSheet(H)}
+/* vitaminas */
+function formV(v,fresh){if(!v&&!fresh){const b=getDraft('V');if(b){form={k:'V',nuevo:true,pq:'',...b,borrador:true};form.redraw=drawV;drawV();return}}const c=v?cli(v.cliente):null;
+ form={k:'V',d:v?plain(v):{id:uid(),fecha:hoy(),items:[],pagos:[],creado:Date.now(),socia:'',entregado:false},nuevo:!v,cliNombre:c?c.nombre:'',tel:c?c.tel:'',tipo:c?c.tipo:'general',abono:'',pq:''};
+ form.redraw=drawV;drawV()}
+function drawV(){const f=form,v=f.d;aplicarDesc(v);const t=totV(v),cm=comV(v);
+ const cid=(S.clientes.find(c=>c.nombre.toLowerCase()===(f.cliNombre||'').trim().toLowerCase())||{}).id;
+ const opts=(f.pq||f.todos)?S.productos.filter(p=>!f.pq||p.nombre.toLowerCase().includes(f.pq.toLowerCase())).sort((a,b)=>a.nombre.localeCompare(b.nombre)):[];
+ openSheet(`<div class="vitm">${sheetHead(f.nuevo?'Pedido #'+(f.d.loteDest&&byId('lotesV',f.d.loteDest)?numL('lotesV',f.d.loteDest):numActual('lotesV',loteVAbierto)):'Editar venta')}${f.borrador?`<div class="banner" style="margin:6px 0">📝 Borrador recuperado <button class="sm" style="margin-left:6px" data-act="descDraft" data-k="V" data-abrir="1">Empezar de cero</button></div>`:''}
+ <label>¿Quién vendió?</label><div class="pick"><button class="${!v.socia?'on':''}" data-soc="">Yo</button>${S.socias.map(s=>`<button class="${v.socia===s.id?'on':''}" data-soc="${esc(s.id)}" style="background:color-mix(in srgb,${esc(socColor(s))} 22%,transparent)"><span class="dot" style="background:${esc(socColor(s))}"></span>${esc(s.nombre)}</button>`).join('')}</div>
+ ${cliFields(f)}<label for="fFec">Fecha</label><input id="fFec" type="date" value="${esc(v.fecha)}">${entFields(v)}
+ <label>Productos</label>${v.items.map((it,i)=>{const mg=margen(it.precio,it.costo);return `<div class="line"><div class="row"><b class="sp">${esc(prod(it.p).nombre)}</b><button class="sm" data-act="quitarItem" data-i="${i}" aria-label="Quitar">✕</button></div>
+  <div class="row"><button class="sm" data-qi="-1" data-i="${i}">−</button><b>${it.n}</b><button class="sm" data-qi="1" data-i="${i}">+</button><span>×</span><input style="width:120px" type="number" inputmode="numeric" data-ip="${i}" value="${esc(it.precio)}" aria-label="Precio"></div>
+  <div id="inf${i}">${infoItem(it,v)}</div></div>`}).join('')||'<div class="mute">Busca y toca un producto para agregarlo.</div>'}
+ <input id="fPq" placeholder="Buscar producto…" value="${esc(f.pq)}" style="margin-top:8px" autocomplete="off">
+ ${opts.length?`<div class="plist">${opts.map(p=>{const pc=cid?precioCli(cid,p.id):null;return `<button data-addp="${esc(p.id)}"><span>${esc(p.nombre)}<small>${esc(prov(p.prov).nombre)}</small></span><span style="white-space:nowrap">${pc!==null&&pc!==+p.precio?`<small style="text-decoration:line-through">${money(p.precio)}</small>${money(pc)}`:money(p.precio)}</span></button>`}).join('')}</div>`:(f.pq?'<div class="mute" style="margin-top:6px">No hay productos con ese nombre. Créalo abajo 👇</div>':'')}
+ ${!f.pq&&S.productos.length?`<button class="sm full" style="margin-top:6px" data-act="verTodosP">${f.todos?'Ocultar lista':'Ver todos los productos ('+S.productos.length+')'}</button>`:''}
+ ${f.np?`<div class="card" style="margin-top:10px"><h3>Producto nuevo</h3><input id="npN" placeholder="Nombre del producto" value="${esc(f.np.n)}">
+ <select id="npPv" style="margin-top:8px">${S.provs.map(x=>`<option value="${esc(x.id)}" ${f.np.pv===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}<option value="" ${!f.np.pv?'selected':''}>Sin proveedor</option></select>
+ <div class="row" style="margin-top:8px"><input class="sp" id="npC" type="number" inputmode="numeric" placeholder="Me cuesta" value="${esc(f.np.c)}"><input class="sp" id="npV" type="number" inputmode="numeric" placeholder="Lo vendo a" value="${esc(f.np.v)}"></div><label for="npD" style="margin-top:6px">¿Cuántos días le dura a la clienta?</label><input id="npD" type="number" inputmode="numeric" value="${esc(f.np.d||30)}">
+ <div class="sum v" id="npRes">${resProd(+f.np.c||0,+f.np.v||0)}</div><div class="row"><button class="sp" data-act="npCancel">Cancelar</button><button class="pv sp" data-act="npAdd">Agregar a la venta</button></div></div>`
+ :`<button class="sm full" style="margin-top:8px" data-act="npToggle">+ Producto nuevo (no está en la lista)</button>`}
+ <div class="sum v" id="vSum">${sumV(v)}</div>${unidV(v)>=(+S.cfg.descMin||Infinity)?`<button class="sm full" data-act="togDesc">${v.sinDesc?'Aplicar el descuento del '+S.cfg.descPct+'%':'No aplicar descuento a esta clienta'}</button>`:''}
+ ${f.nuevo?`<label for="fAb">${v.socia?'Lo que ya te entregó (opcional)':'Abono o pago ahora (opcional)'}</label><input id="fAb" type="number" inputmode="numeric" value="${esc(f.abono)}" placeholder="0">`:''}
+ <button class="pv full" style="margin-top:14px" data-act="guardarV">Guardar</button>${f.nuevo?`<button class="full" style="margin-top:8px" data-act="guardarV" data-otra="1">Guardar y agregar otra clienta</button>`:''}</div>`)}
+const normalDe=it=>+(it.normal??prod(it.p).precio)||0;
+function precioCli(cid,pid){const vs=S.ventas.filter(v=>v.cliente===cid&&(!form||v.id!==form.d.id)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.creado||0)-(a.creado||0));
+ for(const v of vs){const it=(v.items||[]).find(i=>i.p===pid);if(it)return +it.precio}return null}
+const infoItem=(it,v)=>`${it.precio<normalDe(it)?`<div class="rebaja">Precio normal ${money(normalDe(it))} · rebaja ${money(normalDe(it)-it.precio)}</div>`:''}${it.rec?'<div class="mute">💡 Es el precio que le diste la última vez</div>':''}<div class="mute">Ganas ${money(it.precio-it.costo)} c/u (${Math.round(margen(it.precio,it.costo))}%)${v.socia?' · comisión '+money(comU(pE(v,it),it.costo)):''}${v.descPct?' (con el '+v.descPct+'% de descuento)':''}</div>`;
+const sumV=v=>{const t=totV(v),cm=comV(v),u=unidV(v),min=+S.cfg.descMin||0;return `${v.descPct?`<div class="row"><span>Subtotal</span><b>${money(subV(v))}</b></div><div class="row"><span>Descuento ${v.descPct}% (${u} vitaminas)</span><b style="color:#ffd27a">-${money(subV(v)-t)}</b></div>`:''}${!v.descPct&&!v.sinDesc&&min&&u===min-1?`<small>Con 1 vitamina más tiene ${S.cfg.descPct}% de descuento</small>`:''}<div class="row"><span>Total</span><b>${money(t)}</b></div>${v.socia?`<div class="row"><span>Comisión socio</span><b>${money(cm)}</b></div><div class="row"><span>Te entrega el socio</span><b>${money(t-cm)}</b></div>`:''}<div class="row"><span>Tu ganancia</span><b style="color:#9ff0c4">${money(ganV(v))}</b></div>`};
+function readV(){readCli(form);const d=form.d;document.querySelectorAll('[data-ip]').forEach(e=>{const it=d.items[+e.dataset.ip];if(it&&+e.value!==it.precio)delete it.rec});if(form.np&&$('#npN'))form.np={n:$('#npN').value,pv:$('#npPv').value,c:$('#npC').value,v:$('#npV').value,d:$('#npD').value};document.querySelectorAll('[data-ip]').forEach(e=>{d.items[+e.dataset.ip].precio=+e.value||0})}
+/* producto */
+function formProd(p){form={k:'P',d:p?plain(p):{id:uid(),nombre:'',prov:(S.provs[0]||{}).id||'',costo:'',precio:''},nuevo:!p};form.redraw=null;drawProd()}
+function drawProd(){const p=form.d;const c=+p.costo||0,pr=+p.precio||0;
+ openSheet(`<div class="vitm">${sheetHead(form.nuevo?'Nuevo producto':'Editar producto')}
+ <label for="pN">Nombre</label><input id="pN" value="${esc(p.nombre)}" placeholder="Bisglicinato de magnesio">
+ <label for="pP">Proveedor</label><select id="pP">${S.provs.map(x=>`<option value="${esc(x.id)}" ${p.prov===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}<option value="" ${!p.prov?'selected':''}>Sin proveedor</option></select>
+ <div class="row"><div class="sp"><label for="pC">Me cuesta</label><input id="pC" type="number" inputmode="numeric" value="${esc(p.costo)}"></div><div class="sp"><label for="pV">Lo vendo a</label><input id="pV" type="number" inputmode="numeric" value="${esc(p.precio)}"></div></div>
+ <label for="pD">¿Cuántos días le dura a la clienta?</label><input id="pD" type="number" inputmode="numeric" value="${esc(p.dias||30)}">
+ <div class="sum v" id="pRes">${resProd(c,pr)}</div>
+ <button class="full" data-act="compararForm">Comparar precios en internet</button>
+ <button class="pv full" style="margin-top:10px" data-act="guardarProd">Guardar producto</button>${form.nuevo?'':`<button class="full" style="margin-top:8px" data-act="borrarProd" data-id="${esc(p.id)}">Eliminar producto</button>`}</div>`)}
+const resProd=(c,pr)=>`<div class="row"><span>Ganas</span><b>${money(pr-c)}${c?' ('+Math.round(margen(pr,c))+'%)':''}</b></div><div class="row"><span>Comisión si vende un socio</span><b>${money(comU(pr,c))}</b></div><div class="row"><span>Te queda con socio</span><b>${money(pr-c-comU(pr,c))}</b></div>`;
+function comparar(nombre){if(!nombre.trim()){toast('Escribe el nombre del producto');return}
+ openSheet(`${sheetHead('Comparar precios')}<p class="mute">Se abre cada tienda con la búsqueda de “${esc(nombre)}”. Mira el precio y vuelve aquí.</p>
+ ${(S.cfg.tiendas||[]).map(t=>{const u=safeUrl(tiendaUrl(t.u,nombre));return u?`<a class="btn full" style="margin-bottom:8px" target="_blank" rel="noopener" href="${esc(u)}">${esc(t.n)} ↗</a>`:''}).join('')}`)}
+/* simples */
+function formSimple(kind,o){const T={vend:['Vendedor','vendedores'],soc:['Socio','socias'],prov:['Proveedor','provs'],cli:['Clienta','clientes']}[kind];
+ form={k:kind,col:T[1],d:o?plain(o):{id:uid(),nombre:'',tel:'',color:kind==='soc'?SOC_DEF[S.socias.length%SOC_DEF.length]:COLORES[S.vendedores.length%COLORES.length],tipo:'general'},nuevo:!o};form.redraw=null;
+ const d=form.d;openSheet(`${sheetHead((form.nuevo?'Nuevo ':'Editar ')+T[0].toLowerCase())}<label for="sN">Nombre</label><input id="sN" value="${esc(d.nombre)}">
+ ${kind!=='vend'?`<label for="sT">WhatsApp</label><input id="sT" inputmode="tel" value="${esc(d.tel)}" placeholder="3001234567">`:''}
+ ${kind==='vend'||kind==='soc'?`<label>Color</label><div class="colors">${COLORES.map(c=>`<button class="${d.color===c?'on':''}" style="background:${c}" data-color="${c}" aria-label="Color"></button>`).join('')}</div>`:''}
+ ${kind==='cli'?`<label for="sTi">¿Quién es?</label><select id="sTi">${Object.entries(TIPOS).map(([k,t])=>`<option value="${k}" ${d.tipo===k?'selected':''}>${t}</option>`).join('')}</select><label for="sRec">👭 La recomendó</label><select id="sRec"><option value="">Nadie</option>${S.clientes.filter(x=>x.id!==d.id).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(x=>`<option value="${esc(x.id)}" ${d.recPor===x.id?'selected':''}>${esc(x.nombre)}</option>`).join('')}</select>`:''}
+ <button class="pri full" style="margin-top:14px" data-act="guardarSimple">Guardar</button>${form.nuevo?'':`<button class="full" style="margin-top:8px" data-act="borrarSimple">Eliminar</button>`}`)}
+function pagoSheet(kind,o){const sal=kind==='G'?saldoG(o):saldoV(o);const tot=kind==='G'?totG(o):aRecibir(o);
+ openSheet(`${sheetHead('Pago de '+esc(cli(o.cliente).nombre))}<p>Total ${money(tot)} · pagado ${money(pag(o))} · <b style="color:var(--bad)">falta ${money(sal)}</b></p>
+ ${(o.pagos||[]).map(x=>`<div class="mute">${fechaCorta(x.f)} — ${money(x.m)}</div>`).join('')}
+ <label for="aM">¿Cuánto pagó?</label><input id="aM" type="number" inputmode="numeric" placeholder="0">
+ <div class="row" style="margin-top:12px"><button class="sp" data-act="pagoOk" data-k="${kind}" data-todo="1" data-id="${esc(o.id)}">Pagó todo (${money(sal)})</button><button class="pri sp" data-act="pagoOk" data-k="${kind}" data-id="${esc(o.id)}">Guardar</button></div>`)}
+
+const celebrado=new Set();
+function celebrar(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast(k==='g'?'¡Meta de Ismael cumplida! 🎉':'¡Meta de vitaminas cumplida! 🎉');return}
+ const c=document.createElement('div');c.className='conf';const col=k==='g'?['#e4507a','#e0a84e','#3b2416','#fff3c4']:['#2f7fc1','#bfdcf3','#e0a84e','#3b82f6'];
+ for(let i=0;i<60;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=col[i%4];s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}
+ document.body.appendChild(c);toast(k==='g'?'¡Meta de Ismael cumplida! 🎉':'¡Meta de vitaminas cumplida! 🎉');setTimeout(()=>c.remove(),4500)}
+function pedirRestaurar(txt){let j;try{j=JSON.parse(txt)}catch(e){toast('La copia no es válida');return}if(!j||!j.cfg){toast('La copia no es válida');return}
+ const n=(j.pedidos||[]).length+(j.ventas||[]).length;confirmar('¿Restaurar la copia?','Tiene '+n+' pedidos y ventas. Se reemplazan los datos que hay ahora por los de la copia.','restOk');form={k:'rest',j}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)}
+async function copiar(t){try{await navigator.clipboard.writeText(t);toast('Copiado ✔')}catch(e){openSheet(`${sheetHead('Copia este texto')}<pre>${esc(t)}</pre>`)}}
+
+/* ---------- eventos ---------- */
+let ptrDown=false,pendTap=null;
+function afterTap(fn){if(ptrDown)pendTap=fn;else fn()}
+document.addEventListener('pointerdown',()=>{ptrDown=true},true);
+const ptrUp=()=>{ptrDown=false;if(pendTap){const f=pendTap;pendTap=null;setTimeout(f,0)}};
+document.addEventListener('pointerup',ptrUp,true);document.addEventListener('pointercancel',ptrUp,true);
+document.addEventListener('click',async e=>{
+ if(e.target.id==='sheet'){closeSheet();render();return}
+ const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(D.go){view=D.go;q='';filtro='todos';estFil='';closeSheet();render();scrollTo(0,0);return}
+ if(D.subg!==undefined){sub.galletas=D.subg;q='';filtro='todos';render();return}
+ if(D.subv!==undefined){sub.vitaminas=D.subv;q='';filtro='todos';render();return}
+ if(D.graf!==undefined){sub.graf=D.graf;render();return}
+ if(D.filtro!==undefined){filtro=D.filtro;render();return}
+ if(D.rango!==undefined){rango=D.rango;render();return}
+ if(D.vf!==undefined){vendFil=D.vf;render();return}
+ if(D.entf!==undefined){entFil=D.entf;render();return}
+ if(D.est!==undefined){estFil=D.est;render();return}
+ if(D.modo!==undefined){vModo=D.modo;render();return}
+ if(D.star&&form&&form.k==='O'){form.e=+D.star;document.querySelectorAll('#oSt button').forEach(b=>b.classList.toggle('on',+b.dataset.star<=form.e));return}
+ if(D.dfil&&form&&form.k==='D'){readD();form.fil=D.dfil;drawD();return}
+ if(D.lote){const [k,v]=D.lote.split(':');loteSel[k]=v;render();return}
+ if(form&&form.k==='G'){
+  if(D.q){readCli(form);const it=form.d.items.find(i=>i.s===D.s);if(it)it.n=Math.max(0,it.n+(+D.q));else if(+D.q>0)form.d.items.push({s:D.s,n:1});drawG();return}
+  if(D.vend!==undefined){readCli(form);form.d.vendedor=D.vend;drawG();return}
+  if(D.ent){readCli(form);form.d.entrega=D.ent;drawG();return}
+  if(D.qa){readCli(form);const a=anchG(D.a);form.d.anch=form.d.anch||[];const x=form.d.anch.find(z=>z.a===D.a);if(x)x.n=Math.max(0,x.n+(+D.qa));else if(+D.qa>0)form.d.anch.push({a:D.a,n:1,precio:+a.precio||0,gall:+a.gall||0,costo:+a.costo||0});drawG();return}}
+ if(form&&form.k==='V'){
+  if(D.ent){readV();form.d.entrega=D.ent;drawV();return}
+  if(D.soc!==undefined){readV();form.d.socia=D.soc;drawV();return}
+  if(D.addp){readV();const p=prod(D.addp);const ex=form.d.items.find(i=>i.p===D.addp);if(ex)ex.n++;else{const cid=(S.clientes.find(c=>c.nombre.toLowerCase()===(form.cliNombre||'').trim().toLowerCase())||{}).id;const pc=cid?precioCli(cid,D.addp):null;const it={p:D.addp,n:1,precio:+p.precio||0,costo:+p.costo||0,normal:+p.precio||0};if(pc!==null&&pc!==it.precio){it.precio=pc;it.rec=true}form.d.items.push(it)}form.pq='';form.todos=false;drawV();return}
+  if(D.qi){readV();const it=form.d.items[+D.i];it.n=Math.max(1,it.n+(+D.qi));drawV();return}}
+ if(D.color&&form){form.d.color=D.color;document.querySelectorAll('.colors button').forEach(x=>x.classList.toggle('on',x.dataset.color===D.color));return}
+ const a=D.act,id=D.id;
+ const P=id?byId('pedidos',id):null,V=id?byId('ventas',id):null;
+ switch(a){
+ case 'verLote':verLote(id);break;
+ case 'editAnch':formAnch(byId('anchetas',id));break;
+ case 'ideaAnch':formAnch(null);Object.assign(form.d,IDEAS_A[+D.i]);drawAnch();break;
+ case 'guardarAnch':{readAnch();const a=form.d;if(!a.nombre){toast('Falta el nombre');break}closeSheet();await put('anchetas',a);toast('Caja guardada 🎁');break}
+ case 'borrarAnch':{const a=form.d;if(S.pedidos.some(p=>(p.anch||[]).some(x=>x.a===a.id))){toast('Tiene pedidos: mejor desmarca “Mostrarla”');break}closeSheet();await del('anchetas',a.id);break}
+ case 'recOk':{const v=plain(byId('ventas',id));v.items[+D.i].recOk=true;await put('ventas',v);break}
+ case 'verCli':verCli(id);break;
+ case 'opinion':opinionSheet(D.k,id);break;
+ case 'oSave':{const o=form.d;o.op={e:form.e,c:$('#oC').value.trim(),pub:$('#oP').checked,f:hoy()};if(!form.e){toast('Toca las estrellas');break}const col=form.col,k=col==='pedidos'?'G':'V';closeSheet();await put(col,o);toast('Opinión guardada ⭐');storyCard(k,o.id);break}
+ case 'oCard':storyCard(D.k,id);break;
+ case 'difusion':formD();break;
+ case 'dAll':readD();candD().forEach(c=>form.sel.add(c.id));drawD();break;
+ case 'dNone':readD();form.sel.clear();drawD();break;
+ case 'dCopy':readD();copiar(persD(form.msg,''));break;
+ case 'dVcf':case 'dNums':{readD();const q=[...form.sel].map(id=>cli(id)).filter(c=>c.tel).map(c=>({nombre:c.nombre,tel:c.tel})).concat(nuevosD());if(!q.length){toast('Escoge al menos una clienta o número');break}
+  const tel=t=>{let d=t.replace(/\D/g,'');if(d.length===10&&d[0]==='3')d='57'+d;return '+'+d};
+  if(D.act==='dNums'){copiar(q.map(x=>(x.nombre?x.nombre+': ':'')+tel(x.tel)).join('\n'));break}
+  const v=q.map(x=>'BEGIN:VCARD\nVERSION:3.0\nFN:'+(x.nombre||tel(x.tel))+' (Isma)\nTEL;TYPE=CELL:'+tel(x.tel)+'\nEND:VCARD').join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([v],{type:'text/vcard'}));a.download='clientas-isma.vcf';document.body.appendChild(a);a.click();a.remove();toast('Contactos descargados ✔ Ábrelos para guardarlos');break}
+ case 'dStart':{readD();const q=[...form.sel].map(id=>cli(id)).filter(c=>c.tel).map(c=>({nombre:c.nombre,tel:c.tel})).concat(nuevosD());if(!form.msg.trim()){toast('Escribe el mensaje');break}if(!q.length){toast('Escoge al menos una clienta o número');break}form.queue=q;form.idx=0;form.step=2;drawD();break}
+ case 'dNext':form.env.add(form.idx);if(form.idx<form.queue.length-1){form.idx++;drawD()}else{closeSheet();toast('¡Listo! Mensajes enviados 📢')}break;
+ case 'dPrev':if(form.idx>0){form.idx--;drawD()}break;
+ case 'menuJson':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(menuData(),null,1)],{type:'application/json'}));a.download='menu.json';document.body.appendChild(a);a.click();a.remove();toast('menu.json descargado ✔');break}
+ case 'menuJsonCopy':copiar(JSON.stringify(menuData(),null,1));break;
+ case 'menuPub':await putCfg({menuPub:menuHash()});toast('¡Listo! Menú al día ✅');break;
+ case 'menuCopy':if(!S.cfg.menuUrl||!S.cfg.miWa){toast('Pon tu WhatsApp y el link del menú');break}copiar(menuLink());break;
+ case 'pegar':openSheet(`${sheetHead('📋 Pegar de WhatsApp')}<p class="mute">Copia el pedido o la opinión que te llegó por WhatsApp y pégalo aquí.</p><textarea id="ppT" rows="10" placeholder="🍪 Nuevo pedido…"></textarea><button class="pri full" style="margin-top:10px" data-act="pegarOk">Listo</button>`);break;
+ case 'pegarOk':{const t=$('#ppT').value;closeSheet();pegarPedido(t);break}
+ case 'verVenta':openSheet(`<div class="vitm">${sheetHead('Venta de '+esc(cli(V.cliente).nombre))}${cardVenta(V)}</div>`);break;
+ case 'contDraft':closeSheetSinBorrador();if(D.k==='G')formG(null);else formV(null);break;
+ case 'descDraft':{const k=D.k;closeSheetSinBorrador();clearDraft(k);if(D.abrir){if(k==='G')formG(null,true);else formV(null,true)}else{render();toast('Borrador descartado')}break}
+ case 'cerrar':closeSheet();render();break;
+ case 'copiar':copiar(D.t||'');break;
+ case 'nuevoG':closeSheetSinBorrador();if(!S.sabores.length){toast('Primero agrega los sabores');view='galletas';sub.galletas='sabores';render();break}formG(null);if(D.dest&&form){const l=loteAbierto();form.d.loteDest=(l&&l.id===D.dest)?undefined:D.dest;drawG()}break;
+ case 'editG':formG(P);break;
+ case 'togBenef':readCli(form);form.d.noBenef=!form.d.noBenef;drawG();break;
+ case 'otraFrase':readCli(form);form.d.ocasion=$('#fOc').value;form.d.frase=pickFrase(fraseCat(),form.d.frase);drawG();break;
+ case 'guardarG':{readCli(form);const f=form,p=f.d;p.ocasion=$('#fOc').value;p.items=p.items.filter(i=>i.n>0);p.anch=(p.anch||[]).filter(x=>x.n>0);if(!p.entrega)p.entrega='rec';if(p.entrega!=='dom')delete p.dir;
+  if(!p.items.length&&!p.anch.length){toast('Agrega al menos una galleta o una caja');break}
+  if(!f.cliNombre.trim()&&!p.vendedor){toast('Falta la clienta');break}
+  p.cliente=await saveCli(f);p.fecha=f.fecha||p.fecha;
+  if(f.nuevo){let l=p.loteDest?byId('lotes',p.loteDest):null;if(!l)l=loteAbierto();if(!l){l={id:uid(),fecha:hoy(),envio:+S.cfg.envio||0,estado:'abierto',creado:Date.now()};await put('lotes',l)}p.lote=l.id;if(+f.abono>0)p.pagos=[{m:+f.abono,f:hoy()}]}
+  if(!p.combo)delete p.combo;if(!p.nota)delete p.nota;if(!p.anch.length)delete p.anch;if(!p.benef)delete p.benef;
+  {const old=f.origCombo||'';if(old&&old!==p.combo){const o=byId('pedidos',old);if(o&&o.combo===p.id){const o2=plain(o);delete o2.combo;await put('pedidos',o2)}}
+   if(p.combo){const x=byId('pedidos',p.combo);if(!x||x.lote!==p.lote)delete p.combo;else if(x.combo!==p.id){if(x.combo){const y=byId('pedidos',x.combo);if(y&&y.combo===x.id){const y2=plain(y);delete y2.combo;await put('pedidos',y2)}}await put('pedidos',{...x,combo:p.id})}}}
+  const destG=p.loteDest;delete p.loteDest;delete p.revisar;const eraNuevoG=f.nuevo;closeSheetSinBorrador();if(eraNuevoG)clearDraft('G');await put('pedidos',p);toast(destG&&byId('lotes',destG)&&byId('lotes',destG).estado!=='abierto'?'Agregada. Recuerda avisarle al proveedor 📲':'Guardado 🍪');if(D.otra){const pv=p.vendedor;formG(null,!!D.combo);form.d.vendedor=pv;if(destG)form.d.loteDest=destG;if(D.combo){form.d.combo=p.id;toast('👯 Ahora agrega a la amiga de '+cli(p.cliente).nombre)}drawG()}break}
+ case 'borrarG':confirmar('¿Eliminar este pedido?',esc(cli(P.cliente).nombre)+' · '+esc(detG(P)),'borrarGOk',id);break;
+ case 'borrarGOk':{closeSheet();const pp=byId('pedidos',id);if(pp&&pp.combo){const x=byId('pedidos',pp.combo);if(x&&x.combo===id){const x2=plain(x);delete x2.combo;await put('pedidos',x2)}}}await del('pedidos',id);toast('Eliminado');break;
+ case 'pagoG':pagoSheet('G',P);break;
+ case 'pagoV':pagoSheet('V',V);break;
+ case 'pagoOk':{const k=D.k,o=k==='G'?P:V;const sal=k==='G'?saldoG(o):saldoV(o);const m=D.todo?sal:+$('#aM').value;if(!(m>0)){toast('Escribe el valor');break}
+  const n={...o,pagos:[...(o.pagos||[]),{m,f:hoy()}]};closeSheet();await put(k==='G'?'pedidos':'ventas',n);toast((k==='G'?saldoG(n):saldoV(n))?'Abono guardado':'¡Pagado! ✔');break}
+ case 'cerrarLote':confirmar('¿Ya hiciste este pedido al proveedor?','Los próximos pedidos empiezan una lista nueva con su propio envío.','cerrarOk');break;
+ case 'reabrirV':{const ab=loteVAbierto();if(ab&&ab.id!==id)await put('lotesV',{...ab,estado:'cerrado'});await put('lotesV',{...byId('lotesV',id),estado:'abierto'});loteSel.v=id;toast('Pedido reabierto');break}
+ case 'cerrarLoteV':confirmar('¿Cerrar este pedido?','Las ventas nuevas quedan en un pedido nuevo. Las que deben siguen apareciendo en cobros.','cerrarVOk');break;
+ case 'cerrarVOk':{const l=loteVAbierto();closeSheet();if(l)await put('lotesV',{...l,estado:'cerrado'});loteSel.v='';toast('Pedido nuevo abierto');break}
+ case 'cerrarOk':{const l=loteAbierto();closeSheet();if(l)await put('lotes',{...l,estado:'enviado'});loteSel.g='';toast('Listo, pedido nuevo abierto');break}
+ case 'addSab':{const nm=$('#nSab').value.trim();if(!nm){toast('Escribe el sabor');break}await put('sabores',{id:uid(),nombre:nm,costo:+$('#nCos').value||0});break}
+ case 'borrarSab':confirmar('¿Quitar este sabor?','Los pedidos viejos con este sabor siguen contando, pero sin nombre ni costo.','borrarSabOk',id);break;
+ case 'borrarSabOk':closeSheet();await del('sabores',id);break;
+ case 'editVend':formSimple('vend',byId('vendedores',id));break;
+ case 'editSoc':formSimple('soc',byId('socias',id));break;
+ case 'editProv':formSimple('prov',byId('provs',id));break;
+ case 'editCli':formSimple('cli',byId('clientes',id));break;
+ case 'guardarSimple':{const f=form,d=f.d;d.nombre=$('#sN').value.trim();if(!d.nombre){toast('Falta el nombre');break}if($('#sT'))d.tel=$('#sT').value.trim();if($('#sTi'))d.tipo=$('#sTi').value;if($('#sRec')){if($('#sRec').value)d.recPor=$('#sRec').value;else delete d.recPor}
+  const col=f.col;if(f.k!=='vend'&&f.k!=='soc')delete d.color;if(f.k!=='cli')delete d.tipo;closeSheet();await put(col,d);toast('Guardado');break}
+ case 'borrarSimple':{const f=form;const usado=f.k==='vend'?S.pedidos.some(p=>p.vendedor===f.d.id):f.k==='soc'?S.ventas.some(v=>v.socia===f.d.id):f.k==='prov'?S.productos.some(p=>p.prov===f.d.id):S.pedidos.some(p=>p.cliente===f.d.id)||S.ventas.some(v=>v.cliente===f.d.id);
+  if(usado){toast('No se puede: tiene pedidos o productos asociados');break}const col=f.col,i=f.d.id;closeSheet();await del(col,i);break}
+ case 'nuevoV':formV(null);if(D.dest&&form){const l=loteVAbierto();form.d.loteDest=(l&&l.id===D.dest)?undefined:D.dest;drawV()}break;
+ case 'editV':formV(V);break;
+ case 'togDesc':readV();form.d.sinDesc=!form.d.sinDesc;drawV();break;
+ case 'verTodosP':readV();form.todos=!form.todos;drawV();break;
+ case 'npToggle':readV();form.np={n:form.pq||'',pv:(S.provs[0]||{}).id||'',c:'',v:''};drawV();$('#npN').focus();break;
+ case 'npCancel':readV();form.np=null;drawV();break;
+ case 'npAdd':{readV();const x=form.np;if(!x.n.trim()){toast('Falta el nombre');break}const pr={id:uid(),nombre:x.n.trim(),prov:x.pv,costo:+x.c||0,precio:+x.v||0,dias:+x.d||30};
+  await put('productos',pr);form.d.items.push({p:pr.id,n:1,precio:pr.precio,costo:pr.costo,normal:pr.precio});form.np=null;form.pq='';drawV();toast('Producto creado y agregado');break}
+ case 'quitarItem':readV();form.d.items.splice(+D.i,1);drawV();break;
+ case 'guardarV':{readV();const f=form,v=f.d;if(!v.items.length){toast('Agrega al menos un producto');break}if(!f.cliNombre.trim()){toast('Falta la clienta');break}
+  aplicarDesc(v);if(!v.entrega)v.entrega='rec';if(v.entrega!=='dom')delete v.dir;v.cliente=await saveCli(f);v.fecha=f.fecha||v.fecha;if(f.nuevo){let l=v.loteDest?byId('lotesV',v.loteDest):null;if(!l)l=loteVAbierto();if(!l){l={id:uid(),fecha:hoy(),estado:'abierto',creado:Date.now()};await put('lotesV',l)}v.lote=l.id}if(f.nuevo&&+f.abono>0)v.pagos=[{m:+f.abono,f:hoy()}];const destV=v.loteDest;delete v.loteDest;delete v.revisar;const eraNuevoV=f.nuevo;closeSheetSinBorrador();if(eraNuevoV)clearDraft('V');await put('ventas',v);toast('Guardado 💊');if(D.otra){const so=v.socia;formV(null);form.d.socia=so;if(destV)form.d.loteDest=destV;drawV()}break}
+ case 'borrarV':confirmar('¿Eliminar esta venta?',esc(cli(V.cliente).nombre)+' · '+esc(detV(V)),'borrarVOk',id);break;
+ case 'borrarVOk':closeSheet();await del('ventas',id);toast('Eliminada');break;
+ case 'entregar':{closeSheet();const nv={...V,entregado:!V.entregado};await put('ventas',nv);if(nv.entregado&&nv.cliente&&!(nv.op&&nv.op.e))pedirOp('V',nv.id);break}
+ case 'entregarG':{const np={...P,entregado:!P.entregado};await put('pedidos',np);if(np.entregado&&np.cliente&&!(np.op&&np.op.e))pedirOp('G',np.id);break}
+ case 'opLuego':closeSheet();break;
+ case 'pedidoProv':{const list=pendProv()[id]||[];const by={};list.forEach(x=>(by[x.v.id]=by[x.v.id]||[]).push(x.i));
+  for(const [vid,idx] of Object.entries(by)){const v=plain(byId('ventas',vid));idx.forEach(i=>v.items[i].ped=true);await put('ventas',v)}toast('Marcado como pedido');break}
+ case 'pagoSoc':{const s=socia(id);openSheet(`<div class="vitm">${sheetHead('Entrega de '+esc(s.nombre))}<p>Te debe ${money(S.ventas.filter(v=>v.socia===id).reduce((a,v)=>a+saldoV(v),0))}. Se abona a sus ventas más antiguas primero.</p>
+  <label for="aS">¿Cuánto te entregó?</label><input id="aS" type="number" inputmode="numeric"><button class="pv full" style="margin-top:12px" data-act="pagoSocOk" data-id="${esc(id)}">Guardar</button></div>`);break}
+ case 'pagoSocOk':{let m=+$('#aS').value;if(!(m>0)){toast('Escribe el valor');break}closeSheet();
+  const vs=S.ventas.filter(v=>v.socia===id&&saldoV(v)>0).sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||''));
+  for(const v of vs){if(m<=0)break;const x=Math.min(m,saldoV(v));m-=x;await put('ventas',{...v,pagos:[...(v.pagos||[]),{m:x,f:hoy()}]})}toast('Entrega registrada');break}
+ case 'editProd':formProd(byId('productos',id));break;
+ case 'comparar':comparar(prod(id).nombre);break;
+ case 'compararForm':comparar($('#pN').value);break;
+ case 'guardarProd':{const d=form.d;d.nombre=$('#pN').value.trim();d.prov=$('#pP').value;d.costo=+$('#pC').value||0;d.precio=+$('#pV').value||0;d.dias=+$('#pD').value||30;if(!d.nombre){toast('Falta el nombre');break}closeSheet();await put('productos',d);toast('Producto guardado');break}
+ case 'borrarProd':if(S.ventas.some(v=>(v.items||[]).some(i=>i.p===id))){toast('No se puede: tiene ventas');break}closeSheet();await del('productos',id);break;
+ case 'addTienda':{const n=$('#tN').value.trim();let u=$('#tU').value.trim();if(!n||!safeUrl(u)){toast('Pon el nombre y un link que empiece por https://');break}
+  u=u.replace(/magnesio/i,'{q}');await putCfg({tiendas:[...(S.cfg.tiendas||[]),{n,u}]});toast('Tienda guardada');break}
+ case 'borrarTienda':{const t=[...(S.cfg.tiendas||[])];t.splice(+D.i,1);await putCfg({tiendas:t});break}
+ case 'addFrase':{const k=$('#fCat').value,t=$('#fTxt').value.trim();if(!t){toast('Escribe la frase');break}const fx=plain(S.cfg.frasesExtra||{});(fx[k]=fx[k]||[]).push(t);await putCfg({frasesExtra:fx});toast('Frase agregada');break}
+ case 'borrarFrase':{const fx=plain(S.cfg.frasesExtra||{});fx[D.k].splice(+D.i,1);await putCfg({frasesExtra:fx});break}
+ case 'tplReset':await putCfg({[D.k]:{tplG:TPL_G,tplV:TPL_V,tplRec:TPL_REC,tplEnc:TPL_ENC}[D.k]});toast('Mensaje restaurado');break;
+ case 'restaurar':pedirRestaurar($('#rest').value);break;
+ case 'restOk':{const j=form&&form.j;closeSheet();if(!j)break;S.cfg={...DEF,...j.cfg};COLS.forEach(c=>S[c]=j[c]||[]);
+  if(db){for(const c of COLS)for(const o of S[c])await db.collection(c).doc(o.id).set(plain(o));await db.doc('cfg/main').set(plain(S.cfg))}else saveLocal();render();toast('Copia restaurada');break}
+ case 'descargar':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='isma-copia-'+hoy()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Copia descargada ✔');break}
+ case 'backup':copiar(JSON.stringify(S));break;
+ }
+});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='dQ'&&form&&form.k==='D'){readD();drawD();const i=$('#dQ');i.focus();i.setSelectionRange(i.value.length,i.value.length);return}
+ if(t.id==='dNums'&&form&&form.k==='D'){readD();const g=$('#dGo');if(g)g.textContent='Empezar envío ('+(form.sel.size+nuevosD().length)+')';return}
+ if(['aG','aCo','aP'].includes(t.id)&&form&&form.k==='A'){readAnch();const a=form.d;const ct=(+a.gall||0)*costoProm()+(+a.costo||0);$('#aRes').innerHTML=`<div class="row"><span>Costo aprox. (galletas + lo demás)</span><b>${money(ct)}</b></div><div class="row"><span>Ganancia aprox.</span><b style="color:#9ff0c4">${money((+a.precio||0)-ct)}</b></div><small>Sin contar el envío del proveedor.</small>`;return}
+ if(t.id==='buscar'){q=t.value;render();return}
+ if(t.id==='fCli'&&form){const c=S.clientes.find(x=>x.nombre.toLowerCase()===t.value.trim().toLowerCase());if(c){$('#fTel').value=c.tel||'';$('#fTipo').value=c.tipo||'general'}}
+ if(t.id==='fPq'&&form){readV();form.pq=t.value;drawV();const i=$('#fPq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ if((t.id==='npC'||t.id==='npV')&&$('#npRes'))$('#npRes').innerHTML=resProd(+$('#npC').value||0,+$('#npV').value||0);
+ if((t.id==='pC'||t.id==='pV')&&$('#pRes'))$('#pRes').innerHTML=resProd(+$('#pC').value||0,+$('#pV').value||0);
+ if(t.dataset.ip&&form){readV();const i=+t.dataset.ip;$('#inf'+i).innerHTML=infoItem(form.d.items[i],form.d);$('#vSum').innerHTML=sumV(form.d)}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.dataset.dsel&&form&&form.k==='D'){if(t.checked)form.sel.add(t.dataset.dsel);else form.sel.delete(t.dataset.dsel);readD();const g=$('#dGo');if(g)g.textContent='Empezar envío ('+(form.sel.size+nuevosD().length)+')';return}
+ if(t.id==='restFile'&&t.files&&t.files[0]){const r=new FileReader();r.onload=()=>pedirRestaurar(String(r.result));r.readAsText(t.files[0]);return}
+ if(t.id==='fTipo'&&form&&form.k==='G'){readCli(form);if(!form.d.ocasion){form.d.frase=pickFrase(form.tipo,'');drawG()}return}
+ if(t.id==='fCombo'&&form&&form.k==='G'){readCli(form);drawG();return}
+ if(t.id==='fCli'&&form&&form.k==='G'){afterTap(()=>{if(form&&form.k==='G'){readCli(form);drawG(true)}});return}
+ if(t.id==='fCli'&&form&&form.k==='V'){afterTap(()=>{if(!form||form.k!=='V'||!$('#fCli'))return;readV();const tmp=document.createElement('div');tmp.innerHTML=cliFields(form);const a=$('#cliNew'),b2=tmp.querySelector('#cliNew');if(a&&b2&&a.dataset.k!==b2.dataset.k){a.innerHTML=b2.innerHTML;a.dataset.k=b2.dataset.k}});return}
+ if(t.id==='fOc'&&form){readCli(form);form.d.ocasion=t.value;form.d.frase=pickFrase(fraseCat(),'');drawG();return}
+ if(t.dataset.ip&&form)return;
+ if(!t.hasAttribute('data-live'))return;
+ t.blur();
+ if(t.dataset.cfg){const num=['envio','meta','metaV','comUmbral','comAlta','comBaja','descMin','descPct','precioBenef','rachaN','comboMin','comboPrecio','avisoRec'].includes(t.dataset.cfg);await putCfg({[t.dataset.cfg]:num?(+t.value||0):t.value});toast('Guardado')}
+ else if(t.dataset.sab){const s=byId('sabores',t.dataset.sab);if(s)await put('sabores',{...s,[t.dataset.f]:t.dataset.f==='costo'?+t.value||0:t.value});toast('Guardado')}
+ else if(t.dataset.tier){const pr=plain(S.cfg.precios);pr[+t.dataset.tier][t.dataset.f]=+t.value||0;await putCfg({precios:pr});toast('Guardado')}
+ else if(t.id==='envioL'){const l=loteAbierto();if(l)await put('lotes',{...l,envio:+t.value||0});toast('Envío actualizado')}
+ render()});
+
+render();init();
+}
+</script>
+</body>
+</html>
