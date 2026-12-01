@@ -193,6 +193,7 @@ function loadLocal(){let j=null;try{j=JSON.parse(localStorage.getItem(LK)||'null
  else{S.vendedores=[['manuela','Manuela','#e4507a'],['andres','Andrés','#2f9e6a'],['mama','Mamá','#3b82f6'],['deisy','Deisy','#9b59b6']].map(([id,nombre,color])=>({id,nombre,color}));
   S.sabores=['Red velvet','Milo','Pistacho','Nutella','Oreo','Arequipe','Lecherita','Chocolate'].map(n=>({id:n.toLowerCase().replace(/\s/g,''),nombre:n,costo:5000}))}
  if(!j||!j.anchetas){S.anchetas=[{id:'clasica',nombre:'Ancheta clásica',contenido:'6 galletas, vaso, carta personalizada, caja decorada y bolsita de leche',gall:6,costo:0,precio:95000,temporada:'Todo el año',activa:true}]}
+ if(!S.cfg.migVend1){for(const [id,nombre,color] of [['gloria','Gloria','#e67e22'],['alexis','Alexis','#14b8a6']])if(!S.vendedores.some(v=>v.nombre.toLowerCase()===nombre.toLowerCase()))S.vendedores.push({id,nombre,color});S.cfg.migVend1=1}
  saveLocal()}
 function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
 const plain=o=>JSON.parse(JSON.stringify(o));
@@ -449,7 +450,10 @@ function drawD(){const f=form;
   <div style="margin-top:12px">${f.queue.map((y,i)=>`<div class="mute">${f.env.has(i)?'✅':i===f.idx?'👉':'⬜'} ${esc(y.nombre||y.tel)}</div>`).join('')}</div>`)}}
 /* menú de clientas */
 const b64u=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-function menuData(){const c=S.cfg;return {v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0])}}
+function menuData(){const c=S.cfg;return {v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0]),v:S.vendedores.map(x=>x.nombre)}}
+const slugN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const linkVend=v=>menuCorto()+'#'+slugN(v.nombre);
+const msgMenu=l=>'Hola 🌸 Aquí puedes hacer tu pedido de galletas 🍪👇\n'+l;
 const menuHash=()=>{const t=JSON.stringify(menuData());let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
 const menuCorto=()=>String(S.cfg.menuUrl||'').replace(/#.*$/,'');
 function menuLinkLargo(){const c=S.cfg;const d={v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0])};
@@ -461,13 +465,13 @@ function pegarOpinion(txt){const m=txt.match(/op:(G|V):([\w-]+)/);if(!m)return f
  const n=(txt.match(/\((\d)\s*de\s*5\)/)||[])[1];const e=+n||((txt.match(/★/g)||[]).length);const c=((txt.match(/💬\s*(.+)/)||[])[1]||'').trim();
  const d=plain(o);d.op={e:Math.min(5,Math.max(1,e||5)),c,pub:!/no publicar/i.test(txt),f:hoy()};put(col,d).then(()=>{toast('⭐ Opinión guardada');storyCard(m[1],d.id)});return true}
 function pegarPedido(txt){if(pegarOpinion(txt))return;const L=txt.replace(/\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const get=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return ''};
- const ent=get(/entrega\s*:\s*(.+)/i),dir=get(/direcci\S*\s*:\s*(.+)/i),nombre=get(/nombre\s*:\s*(.+)/i),soy=get(/soy\s*:\s*(.+)/i),combo=get(/combo con\s*:\s*(.+)/i),rec=get(/recomend\S*\s*:\s*(.+)/i),nota=get(/nota\s*:\s*(.+)/i);
+ const vendT=get(/vendedor\s*:\s*(.+)/i),ent=get(/entrega\s*:\s*(.+)/i),dir=get(/direcci\S*\s*:\s*(.+)/i),nombre=get(/nombre\s*:\s*(.+)/i),soy=get(/soy\s*:\s*(.+)/i),combo=get(/combo con\s*:\s*(.+)/i),rec=get(/recomend\S*\s*:\s*(.+)/i),nota=get(/nota\s*:\s*(.+)/i);
  const items=[],anch=[],nohay=[];
  for(const l of L){const m=l.match(/^[•\-·]\s*(\d+)\s*[x×]?\s*(.+)$/i);if(!m)continue;const n=+m[1],nm=m[2].trim();const sb=buscarNom(S.sabores,nm);if(sb){items.push({s:sb.id,n});continue}const an=buscarNom(S.anchetas,nm);if(an){anch.push({a:an.id,n,precio:+an.precio||0,gall:+an.gall||0,costo:+an.costo||0});continue}nohay.push(n+' '+nm)}
  if(!nombre&&!items.length&&!anch.length){toast('No entendí el pedido. Pega el mensaje completo.');return}
  formG(null,true);const f=form;f.cliNombre=nombre;const ex=S.clientes.find(c=>nz(c.nombre)===nz(nombre));if(ex){f.tel=ex.tel||'';f.tipo=ex.tipo||'general'}
  const tp=Object.entries(TIPOS).find(([k,t])=>nz(t)===nz(soy)||(soy&&nz(t).includes(nz(soy))));if(tp&&!ex)f.tipo=tp[0];
- f.d.items=items;f.d.anch=anch;if(ent)f.d.entrega=/con domicilio/i.test(ent)?'dom':'rec';if(dir)f.d.dir=dir;if(rec&&!ex)f.rec=rec;
+ f.d.items=items;f.d.anch=anch;if(vendT){const vv=S.vendedores.find(x=>nz(x.nombre)===nz(vendT));if(vv)f.d.vendedor=vv.id}if(ent)f.d.entrega=/con domicilio/i.test(ent)?'dom':'rec';if(dir)f.d.dir=dir;if(rec&&!ex)f.rec=rec;
  let nt=nota;if(combo){const cc=S.clientes.find(c=>nz(c.nombre)===nz(combo));const l=loteAbierto();const pp=cc&&l&&S.pedidos.find(p=>p.cliente===cc.id&&p.lote===l.id);if(pp)f.d.combo=pp.id;else nt=(nt?nt+' · ':'')+'Combo con '+combo+' (aún no tiene pedido)'}
  if(nohay.length)nt=(nt?nt+' · ':'')+'No encontré: '+nohay.join(', ');if(nt)f.d.nota=nt;
  drawG();toast('Pedido cargado ✔ Revísalo y guarda')}
@@ -539,7 +543,9 @@ function gProveedor(){const l=loteAbierto();const hist=S.lotes.filter(x=>x.estad
 function gVendedores(){return `<p class="mute">La familia que ayuda a vender. Toda la ganancia es para Ismael; aquí solo se ve cuánto ha movido cada uno.</p>
  ${S.vendedores.map(v=>{const ps=S.pedidos.filter(p=>p.vendedor===v.id);const n=ps.reduce((a,p)=>a+nG(p),0),t=ps.reduce((a,p)=>a+totG(p),0),d=ps.reduce((a,p)=>a+saldoG(p),0);
   return `<div class="card" style="border-left:6px solid ${esc(v.color)}"><div class="row"><b class="sp" style="font-size:17px">${esc(v.nombre)}</b><button class="sm" data-act="editVend" data-id="${esc(v.id)}">Editar</button></div>
-  <div class="mute">${n} galletas · vendido ${money(t)} · ${d?`<b style="color:var(--bad)">falta ${money(d)}</b>`:'todo cobrado'}</div></div>`}).join('')}
+  <div class="mute">${n} galletas · vendido ${money(t)} · ${d?`<b style="color:var(--bad)">falta ${money(d)}</b>`:'todo cobrado'}</div>
+  ${S.cfg.menuUrl?`<div class="row" style="margin-top:8px"><span class="mute sp" style="font-size:13px">📲 Su link: ${esc(linkVend(v).replace(/^https?:\/\//,''))}</span>${waBtn('',msgMenu(linkVend(v)),'Compartir')}</div>`:''}</div>`}).join('')}
+ ${S.cfg.menuUrl?'<p class="mute">Cada vendedor comparte su propio link. Los pedidos que lleguen por ahí te llegan con su nombre y quedan asignados a él al pegarlos.</p>':'<p class="mute">Cuando pongas el link del menú en Ajustes, aquí sale el link de cada vendedor.</p>'}
  <button class="full" data-act="editVend">+ Agregar vendedor</button>`}
 function gSabores(){const c=S.cfg;return `<div class="card"><h3>Sabores y costo</h3><p class="mute">Lo que les cuesta cada galleta al proveedor, sin envío.</p>
  ${S.sabores.map(s=>`<div class="row" style="margin-bottom:8px"><input class="sp" data-live data-sab="${esc(s.id)}" data-f="nombre" value="${esc(s.nombre)}" aria-label="Sabor"><input style="width:105px" data-live type="number" inputmode="numeric" data-sab="${esc(s.id)}" data-f="costo" value="${esc(s.costo)}" aria-label="Costo"><button class="sm" data-act="borrarSab" data-id="${esc(s.id)}" aria-label="Quitar">✕</button></div>`).join('')||'<p>Aún no hay sabores.</p>'}
