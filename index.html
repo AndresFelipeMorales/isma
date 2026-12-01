@@ -24,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.1}
 .hero{background:var(--choco);color:#fff;padding:26px 20px 30px;text-align:center;border-radius:0 0 32px 32px;position:relative;overflow:hidden}
 .hero h1{font-size:34px;margin-top:6px}.hero p{margin:6px 0 0;color:#f1dcc2}
-.hero .big{width:120px;height:120px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.hero .big{width:170px;height:170px;border-radius:50%;object-fit:cover;display:block;margin:0 auto;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .chips{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px}.chips span{min-width:250px;text-align:left}
 select{font:16px Nunito,sans-serif;width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;color:var(--ink)}
 .chips span{background:rgba(255,255,255,.14);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:700}
@@ -64,8 +64,7 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--dough);o
 </head>
 <body>
 <div class="hero">
-  <svg class="big" viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="hg" cx="35%" cy="30%"><stop offset="0" stop-color="#f6cf86"/><stop offset="1" stop-color="#c98a3c"/></radialGradient></defs><circle r="54" fill="url(#hg)"/><circle r="54" fill="none" stroke="#a86c2a" stroke-width="3"/><g fill="#3b2416"><circle cx="-20" cy="-18" r="8"/><circle cx="18" cy="-24" r="6"/><circle cx="26" cy="10" r="8"/><circle cx="-6" cy="22" r="7"/><circle cx="-30" cy="12" r="5"/><circle cx="4" cy="-2" r="5"/></g></svg>
-  <h1 id="nom">Isma Cookies</h1>
+  <img class="big" src="logo.jpg" alt="Isma Cookies">
   <p>Galletas New York hechas con amor 💛</p>
   <div class="chips" id="chips"></div>
 </div>
@@ -86,7 +85,7 @@ try{const o=location.hash.match(/op=([^&]+)/);if(o)OP=dec(o[1])}catch(e){OP=null
 try{const o2=location.hash.match(/#o=([GV])-([\w-]+?)-([^&]+)$/);if(o2)OP={k:o2[1],i:o2[2],c:decodeURIComponent(o2[3]),t:o2[1]==='G'?'galletas':'vitaminas'}}catch(e){}
 try{const h=location.hash.match(/m=([^&]+)/);if(h){const b=h[1].replace(/-/g,'+').replace(/_/g,'/');D=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}}catch(e){D=null}
 const st={vend:'',q:{},a:{},ent:'',dir:'',nombre:'',tipo:'',combo:false,amiga:'',rec:'',nota:'',paso:1,enviado:false};
-try{const g=JSON.parse(localStorage.getItem('isma-menu-yo')||'{}');st.nombre=g.nombre||'';st.tipo=g.tipo||'';st.dir=g.dir||''}catch(e){}
+try{const g=JSON.parse(localStorage.getItem('isma-menu-yo')||'{}');st.nombre=g.nombre||'';st.dir=g.dir||''}catch(e){}
 function colores(n){const k=n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
  const M=[['red',['#a3202f','#f7efe6']],['velvet',['#a3202f','#f7efe6']],['milo',['#8a5a34','#2e7d32']],['pistach',['#a9c46c','#5a3a1e']],['nutella',['#6b3a1f','#2a140a']],['oreo',['#2f2b2b','#f4f4f4']],['arequipe',['#d39a4a','#7a4a1a']],['lecher',['#f3e6cc','#c9a27a']],['choco',['#4a2a17','#1e0f07']],['limon',['#e9e27a','#6b8e23']],['fresa',['#f08aa8','#b3123a']],['coco',['#f5efe3','#8a6a4a']],['cafe',['#7b4a2b','#2b1a10']],['mani',['#d9a86a','#6b3a1f']]];
  for(const [w,c] of M)if(k.includes(w))return c;return ['#e0a84e','#3b2416']}
@@ -109,7 +108,7 @@ const op={e:0,c:'',enviado:false};
 const ESTR=['','😕 Puede mejorar','🙂 Regular','😊 Buena','😃 ¡Muy buena!','😍 ¡Me encantó!'];
 function msgOp(){return '⭐ *Mi opinión*\n👤 '+OP.c+'\n'+'★'.repeat(op.e)+'☆'.repeat(5-op.e)+' ('+op.e+' de 5)'+(op.c.trim()?'\n💬 '+op.c.trim():'')+'\n🔖 op:'+OP.k+':'+OP.i}
 function opUrl(){const m=encodeURIComponent(msgOp());return esCel?'https://wa.me/'+OP.w+'?text='+m:'https://web.whatsapp.com/send?phone='+OP.w+'&text='+m}
-function pintarOp(){$('#bar').hidden=true;$('#nom').textContent=OP.n||'Isma Cookies';$('#chips').innerHTML='<span>Tu opinión nos ayuda muchísimo 💛</span>';
+function pintarOp(){$('#bar').hidden=true;$('#chips').innerHTML='<span>Tu opinión nos ayuda muchísimo 💛</span>';
  if(op.enviado){$('#app').innerHTML=`<div class="ok"><div>💛</div><h2>¡Gracias, ${esc(OP.c)}!</h2><p>Se abrió WhatsApp con tu opinión. Solo dale <b>enviar</b>.</p><a class="send" href="${esc(opUrl())}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></div>`;return}
  $('#app').innerHTML=`<h2 style="text-align:center">Hola ${esc(OP.c)} 🌸</h2><p style="text-align:center;margin:4px 0 0">¿Qué tal te parecieron ${OP.t==='vitaminas'?'tus vitaminas':'tus galletas'}? Toca las estrellas</p>
  <div class="stars" id="sts">${[1,2,3,4,5].map(n=>`<button type="button" data-e="${n}" class="${op.e>=n?'on':''}" aria-label="${n} estrellas">★</button>`).join('')}</div>
@@ -118,7 +117,7 @@ function pintarOp(){$('#bar').hidden=true;$('#nom').textContent=OP.n||'Isma Cook
  <a class="send ${op.e?'':'off'}" id="opSend" target="_blank" rel="noopener" href="${op.e?esc(opUrl()):'#'}">${op.e?'Enviar mi opinión':'Toca las estrellas para enviar'}</a>`}
 function pintar(){if(OP&&OP.w){pintarOp();return}
  if(!D||!D.s||!D.w){$('#app').innerHTML=`<div class="empty"><div style="font-size:54px">🍪</div><h2>El menú se está actualizando</h2><p>Vuelve a intentarlo en un momento o escríbele a Manuela por WhatsApp 💛</p></div>`;return}
- $('#nom').textContent=D.n||'Isma Cookies';
+ 
  $('#chips').innerHTML=[...D.p].sort((a,b)=>a[0]-b[0]).map((t,i)=>`<span>🍪 ${i?'Desde '+t[0]+' galletas: '+money(t[1])+' c/u':'1 galleta: '+money(t[1])}</span>`).join('')+`<span>👯 Combo con una amiga (juntas ${D.c[0]} o más): ${money(D.c[1])} c/u</span>`;
  if(st.enviado){$('#bar').hidden=true;$('#app').innerHTML=`<div class="ok"><div>🎉</div><h2>¡Tu pedido está listo!</h2><p>Se abrió WhatsApp con tu pedido. Solo dale <b>enviar</b> y Manuela te confirma 💛</p><a class="send" href="${esc(waUrl())}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a><p><button style="border:0;background:none;color:var(--pink);font:800 16px Nunito,sans-serif;cursor:pointer;min-height:44px" id="otro" type="button">Hacer otro pedido</button></p></div>`;return}
  if(st.paso===1){
@@ -131,13 +130,11 @@ function pintar(){if(OP&&OP.w){pintarOp();return}
   $('#app').innerHTML=`<button type="button" id="volver" style="background:none;border:0;color:var(--pink);font:800 16px Nunito,sans-serif;cursor:pointer;padding:8px 0;min-height:44px">← Cambiar galletas</button>
   <h2>Tus datos</h2><label for="iN">Tu nombre</label><input id="iN" value="${esc(st.nombre)}" placeholder="Nombre y apellido" autocomplete="name">
   ${(D.v||[]).length&&!VEND?`<label for="iV">🧑‍🍳 ¿Quién te atendió? <span style="font-weight:600;color:var(--mute)">(opcional)</span></label><select id="iV"><option value="">Pedí directo / no sé</option>${D.v.map(v=>`<option ${st.vend===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`:''}
-  <label for="iT">💌 ¿Quieres una frase especial en tu bolsa? <span style="font-weight:600;color:var(--mute)">(opcional)</span></label><select id="iT"><option value="">No, gracias</option>${TIPOS.map(([v,t])=>`<option value="${esc(v)}" ${st.tipo===v?'selected':''}>${t}</option>`).join('')}</select>
   <label>🚚 ¿Cómo lo recibes?</label><div class="tags"><button type="button" class="${st.ent==='dom'?'on':''}" data-ent="dom">🛵 Con domicilio</button><button type="button" class="${st.ent==='rec'?'on':''}" data-ent="rec">🏠 Paso a recogerlo</button></div>
   <div id="dBox" ${st.ent==='dom'?'':'hidden'}><label for="iD">📍 Dirección o lugar de entrega</label><input id="iD" value="${esc(st.dir)}" placeholder="Ej: Hospital Pablo Tobón, piso 3 · o tu dirección" autocomplete="street-address"></div>
   <label class="tog"><input type="checkbox" id="iC" ${st.combo?'checked':''}> 👯 Pido en combo con una amiga</label>
   <div id="cBox" ${st.combo?'':'hidden'}><label for="iA">¿Con quién?</label><input id="iA" value="${esc(st.amiga)}" placeholder="Nombre de tu amiga"><div class="note">Si entre las dos llegan a ${D.c[0]} galletas, a las dos les quedan a ${money(D.c[1])}. Manuela lo ajusta al confirmar.</div></div>
   <label for="iR">👭 ¿Quién te recomendó? <span style="font-weight:600;color:var(--mute)">(si es tu primera vez)</span></label><input id="iR" value="${esc(st.rec)}" placeholder="Nombre y apellido de quien te recomendó" autocomplete="off">
-  <label for="iO">📝 ¿Algo más?</label><textarea id="iO" rows="2" placeholder="Ej: lo recojo el viernes">${esc(st.nota)}</textarea>
   <div class="res" id="res"></div>
   <div class="note">🎁 Si tienes galletas de regalo por recomendar o por tu racha, Manuela te las descuenta.</div>
   <a class="send" id="enviar" target="_blank" rel="noopener" href="#">Enviar mi pedido por WhatsApp</a>`;
