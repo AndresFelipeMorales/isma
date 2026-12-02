@@ -84,6 +84,14 @@ nav button svg{width:24px;height:24px}nav .on{color:var(--pink)}nav .on.v{color:
 .sheet{position:fixed;inset:0;background:rgba(20,10,5,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.open{display:flex}
 .sheet>div{background:#fff;width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.popO{position:fixed;inset:0;z-index:60;background:rgba(30,18,10,.55);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .3s}.popO.in{opacity:1}
+.popC{position:relative;background:#fffaf2;color:#3b2416;border-radius:22px;width:100%;max-width:340px;padding:26px 20px 18px;text-align:center;transform:scale(.88);transition:transform .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 18px 40px rgba(0,0,0,.3)}.popO.in .popC{transform:scale(1)}
+.popX{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:#f1e4cf;color:#3b2416;font-size:16px;font-weight:800;padding:0;min-height:0}
+.popE{font-size:46px;line-height:1.1;margin-bottom:10px}.popT{font-size:18px;font-weight:700;line-height:1.4}
+.popB{height:6px;border-radius:6px;background:#f1e4cf;margin-top:16px;overflow:hidden}.popB i{display:block;height:100%;width:100%;background:#c8873a;transition:width 8s linear}
+.popS{font-size:12px;color:#8a6a50;margin-top:6px;min-height:16px}.popOk{margin-top:12px;width:100%;background:#3b2416;color:#fff;border:0;border-radius:14px;min-height:46px;font-size:16px;font-weight:800}
+.popO.v .popC{background:#f3f8fd;color:#1f3b57}.popO.v .popX,.popO.v .popB{background:#dbe9f6}.popO.v .popB i{background:#2f7fc1}.popO.v .popOk{background:#1f5c8f}
+@media (prefers-reduced-motion:reduce){.popO,.popC,.popB i{transition:none}}
 .toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--choco);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .banner{background:color-mix(in srgb,var(--warn) 18%,transparent);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
@@ -360,7 +368,7 @@ function vInicio(){
  <div class="jar">${vitrina(pctV)}<div class="mute">💊 Mi ganancia</div>${txt(metaV,pctV,gV,'vitaminas este mes')}</div></div>
  <div class="kpis"><div class="kpi"><span>Por cobrar galletas</span><b style="color:var(--bad)">${money(porG)}</b></div><div class="kpi"><span>Por cobrar vitaminas</span><b style="color:var(--bad)">${money(porV)}</b></div><div class="kpi"><span>Vendido este mes</span><b>${money(pm.reduce((a,p)=>a+totG(p),0)+vm.reduce((a,v)=>a+totV(v),0))}</b></div></div>
  <div class="row" style="margin-bottom:12px"><button class="pri sp" data-act="nuevoG">+ Galletas</button><button class="pv sp" data-act="nuevoV">+ Vitaminas</button><button class="sp" data-act="difusion">📢 Difusión</button></div>
- ${(()=>{const pa=porAcabarse();return pa.length?`<div class="card"><h3>⏰ Se les está acabando</h3>${pa.slice(0,10).map(x=>{const c=cli(x.v.cliente),pr=prod(x.it.p);return `<div class="line"><div class="row"><b class="sp">${esc(c.nombre)}</b><span class="mute">${x.quedan>0?'le quedan ~'+x.quedan+' días':x.quedan===0?'se acaba hoy':'se acabó hace '+(-x.quedan)+' días'}</span></div><div class="mute">${esc(pr.nombre)}</div><div class="row" style="margin-top:4px">${waBtn(c.tel,llenar(S.cfg.tplRec||TPL_REC,{nombre:c.nombre.split(' ')[0],producto:pr.nombre}),'Escribirle')}<button class="sm" data-act="recOk" data-id="${esc(x.v.id)}" data-i="${x.i}">Listo ✔</button></div></div>`}).join('')}</div>`:''})()}
+ ${(()=>{const pa=porAcabarse();return pa.length?`<div class="card" id="recCard"><h3>⏰ Se les está acabando</h3>${pa.slice(0,10).map(x=>{const c=cli(x.v.cliente),pr=prod(x.it.p);return `<div class="line"><div class="row"><b class="sp">${esc(c.nombre)}</b><span class="mute">${x.quedan>0?'le quedan ~'+x.quedan+' días':x.quedan===0?'se acaba hoy':'se acabó hace '+(-x.quedan)+' días'}</span></div><div class="mute">${esc(pr.nombre)}</div><div class="row" style="margin-top:4px">${waBtn(c.tel,llenar(S.cfg.tplRec||TPL_REC,{nombre:c.nombre.split(' ')[0],producto:pr.nombre}),'Escribirle')}<button class="sm" data-act="recOk" data-id="${esc(x.v.id)}" data-i="${x.i}">Listo ✔</button></div></div>`}).join('')}</div>`:''})()}
  ${(()=>{const bs=S.clientes.map(c=>({c,b:benefDe(c.id)})).filter(x=>x.b.disp>0);return bs.length?`<div class="card"><h3>🎁 Galletas a ${money(S.cfg.precioBenef)} por usar</h3>${bs.map(x=>`<button class="full" style="display:flex;justify-content:space-between;background:none;border-bottom:1px solid var(--line);border-radius:0;font-weight:600" data-act="verCli" data-id="${esc(x.c.id)}"><span>${esc(x.c.nombre)}</span><span>${x.b.disp} 🍪</span></button>`).join('')}<div class="mute" style="margin-top:6px">Se aplican solas en su próximo pedido.</div></div>`:''})()}
  <div class="card"><h3>Clientas que deben</h3>
  ${clientes.length?clientes.map(cid=>{const c=cli(cid);return `<div class="row line"><div class="sp"><b>${esc(c.nombre)}</b><div class="mute">${S.pedidos.some(p=>p.cliente===cid&&saldoG(p)>0)?'🍪 ':''}${S.ventas.some(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0)?'💊':''}</div></div><b>${money(debeCli(cid))}</b>${S.pedidos.some(p=>p.cliente===cid&&saldoG(p)>0)?waBtn(c.tel,msgCobroG(cid),'🍪 Cobrar'):''}${S.ventas.some(v=>v.cliente===cid&&!v.socia&&saldoV(v)>0)?waBtn(c.tel,msgCobroV(cid),'💊 Cobrar'):''}</div>`}).join(''):'<div class="empty">Nadie debe nada 🙌</div>'}</div>
@@ -664,6 +672,10 @@ function vAjustes(){const c=S.cfg;const cls=[...S.clientes].filter(x=>!q||x.nomb
  <p class="mute">Cada amiga que recomienda y compra = 1 galleta de regalo.</p></div>
  <div class="card"><h3>⏰ Recompra de vitaminas</h3><div class="row"><span class="sp">Avisarme cuántos días antes</span><input style="width:80px" data-live data-cfg="avisoRec" type="number" value="${esc(c.avisoRec)}"></div>
  <label for="tR">Mensaje</label><textarea id="tR" data-live data-cfg="tplRec" rows="4">${esc(c.tplRec)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplRec">Volver al original</button></div>
+ <div class="card"><h3>💌 Mensajes al abrir</h3><div class="row"><span class="sp">Mostrar mensajes al abrir la app y al entrar a Galletas y Vitaminas</span><button class="sm ${c.popOff?'':'pri'}" data-act="popTog">${c.popOff?'Apagados':'Encendidos'}</button></div>
+ <label for="cfFM" style="margin-top:10px">💪 Frases motivacionales (una por renglón)</label><textarea id="cfFM" data-live data-cfg="frasesM" rows="6">${esc(c.frasesM||FR_M.join('\n'))}</textarea>
+ <label for="cfFP">💌 Frases personalizadas (salen 1 de cada 4 veces)</label><textarea id="cfFP" data-live data-cfg="frasesP" rows="5">${esc(c.frasesP||FR_P.join('\n'))}</textarea>
+ <div class="mute" style="margin-top:4px">Empieza cada frase con su emoji. Si no le pones, la app escoge uno.</div><button class="sm" style="margin-top:8px" data-act="popDemo">👀 Ver un ejemplo</button></div>
  <div class="card"><h3>⭐ Mensaje para pedir opinión</h3><textarea id="tE" data-live data-cfg="tplEnc" rows="4">${esc(c.tplEnc)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplEnc">Volver al original</button></div>
  <div class="card"><h3>Mensaje de cobro 🍪 galletas</h3><textarea id="tG" data-live data-cfg="tplG" rows="9">${esc(c.tplG)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplG">Volver al mensaje original</button></div>
  <div class="card"><h3>Mensaje de cobro 💊 vitaminas</h3><textarea id="tV" data-live data-cfg="tplV" rows="9">${esc(c.tplV)}</textarea><button class="sm" style="margin-top:6px" data-act="tplReset" data-k="tplV">Volver al mensaje original</button>
@@ -700,6 +712,7 @@ function render(){const a=document.activeElement;
  const vit=view==='vitaminas'||(view==='graficos'&&sub.graf==='v');
  $('#hdr').classList.toggle('vit',vit);document.body.className=view==='galletas'?'t-g':view==='vitaminas'?'t-v':'';$('#bizName').textContent=S.cfg.nombre||'Isma Cookies';
  document.querySelectorAll('#nav button').forEach(b=>{b.classList.toggle('on',b.dataset.go===view);b.classList.toggle('v',vit)});
+ try{popCheck()}catch(e){}
 }
 
 /* ---------- hojas ---------- */
@@ -824,6 +837,51 @@ function pagoSheet(kind,o){const sal=kind==='G'?saldoG(o):saldoV(o);const tot=ki
  <div class="row" style="margin-top:12px"><button class="sp" data-act="pagoOk" data-k="${kind}" data-todo="1" data-id="${esc(o.id)}">Pagó todo (${money(sal)})</button><button class="pri sp" data-act="pagoOk" data-k="${kind}" data-id="${esc(o.id)}">Guardar</button></div>`)}
 
 const celebrado=new Set();
+/* ---------- MENSAJES EMERGENTES ---------- */
+const FR_M=['🏊‍♂️ Cada galleta que vendes es una clase de natación para Isma.','🎶 Cada venta suma una nota más en las clases de música de Isma.','🍪 Hoy es un gran día para hornear sueños.','🌟 Lo que empezaste con amor hoy ya es un negocio de verdad.','💪 Eres mamá, emprendedora y guerrera, todo al mismo tiempo.','🚀 Los grandes negocios empezaron con una sola venta. ¡Tú ya llevas muchas!','🌱 Paso a paso, galleta a galleta, estás construyendo algo grande.','☀️ Buen día, jefa. Hoy toca vender con alegría.','💛 Tu esfuerzo de hoy es el futuro de Isma.','🏆 Cada clienta feliz es un logro tuyo.','✨ Lo que haces con amor siempre se nota.','🔥 Hoy puede ser tu mejor día de ventas.','🧁 El secreto de tus ventas no está en la receta, está en ti.','🙌 Tus clientas no solo compran galletas, compran tu cariño.','💊 Cuidar la salud de otros también es una forma de amor.','📈 Lo pequeño hecho con constancia se vuelve grande.','🌈 Si hoy es difícil, mañana se hornea mejor.','👑 Dueña de tu negocio y de tu tiempo. ¡Qué orgullo!','🎯 Una meta a la vez. Hoy, una venta más.','😊 Una sonrisa también vende. ¡Y tú tienes la mejor!','🌻 Siembra amor en cada pedido y cosecharás clientas fieles.','💫 Nada detiene a una mamá con un sueño.','🍀 La suerte llega cuando estás preparada, y tú siempre lo estás.','🫶 Gracias por dar lo mejor de ti en cada entrega.','🎉 ¡Vamos con toda, que hoy se vende!'];
+const FR_P=['👨‍👦💛 Ismael y Andrés te aman mucho.','👑 Eres la mejor madre del mundo.','🦶💕 Me encantan tus pies hermosos.','🍑😍 Amo tu nalga.','😜📱 Si no cierras la app ya, Ismael se va.','💍❤️ Eres la mejor esposa del mundo.'];
+const POP_KW=[[/isma|hijo|niñ/i,'👦'],[/nataci|nadar|piscina/i,'🏊‍♂️'],[/m[uú]sica|canta/i,'🎶'],[/amo|amor|te quiero|coraz/i,'❤️'],[/madre|mam[aá]/i,'👩‍👦'],[/esposa|novia/i,'💍'],[/galleta/i,'🍪'],[/vitamina/i,'💊'],[/venta|vend|plata|dinero/i,'💰'],[/hermos|lind|bonit/i,'😍'],[/d[ií]a|sol/i,'☀️']];
+const popSeen={open:false,inicio:false,galletas:false,vitaminas:false};let popSkip=false,popT=null,popLast='';
+const lineas=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function popPartes(f){const m=f.match(/^([^\p{L}\p{N}¡¿"“(]+)\s*(.+)$/su);if(m&&/\p{Extended_Pictographic}/u.test(m[1]))return [m[1].trim(),m[2].trim()];const k=POP_KW.find(([r])=>r.test(f));return [k?k[1]:'💛',f]}
+function popFrase(){let st={};try{st=JSON.parse(localStorage.getItem('isma-pop')||'{}')}catch(e){}
+ const M=lineas(S.cfg.frasesM).length?lineas(S.cfg.frasesM):FR_M,P=lineas(S.cfg.frasesP).length?lineas(S.cfg.frasesP):FR_P;
+ st.n=(st.n||0)+1;const pers=P.length&&(st.n%4===0||!M.length);const L=pers?P:M,key=pers?'uP':'uM';
+ let us=(st[key]||[]).filter(x=>L.includes(x));let libres=L.filter(x=>!us.includes(x));if(!libres.length){us=[];libres=L.filter(x=>x!==st.ult)}if(!libres.length)libres=L;
+ const f=libres[Math.floor(Math.random()*libres.length)];us.push(f);st[key]=us;st.ult=f;try{localStorage.setItem('isma-pop',JSON.stringify(st))}catch(e){}return f}
+const alAzar=a=>a[Math.floor(Math.random()*a.length)];
+function popLogro(){const mes=hoy().slice(0,7),out=[];const galMes={};S.pedidos.forEach(p=>{const k=mesDe(p.fecha);galMes[k]=(galMes[k]||0)+nG(p)});const n=galMes[mes]||0;
+ if(n){const prev=Math.max(0,...Object.entries(galMes).filter(([k])=>k!==mes).map(([,v])=>v));out.push(n>prev&&prev>0?['🎉','Este mes llevas '+n+' galletas vendidas, ¡récord!']:['🍪','Este mes llevas '+n+' galleta'+(n>1?'s':'')+' vendida'+(n>1?'s':'')+'.'])}
+ const ops=[...S.pedidos,...S.ventas].filter(x=>x.op&&x.op.e);if(ops.length){const avg=ops.reduce((a,x)=>a+x.op.e,0)/ops.length;out.push(['⭐','Tu promedio de opiniones es '+avg.toFixed(1).replace('.',',')+(avg>=4.5?'. ¡Tus clientas te adoran!':'.')])}
+ const gG=S.pedidos.filter(p=>mesDe(p.fecha)===mes).reduce((a,p)=>a+ganG(p),0);if(gG>0)out.push(['💰','Este mes ya ganaste '+money(gG)+' para las clases de Isma.']);
+ const vn=S.ventas.filter(v=>mesDe(v.fecha)===mes).reduce((a,v)=>a+(v.items||[]).reduce((b,it)=>b+(+it.n||1),0),0);if(vn)out.push(['💊','Este mes llevas '+vn+' vitamina'+(vn>1?'s':'')+' vendida'+(vn>1?'s':'')+'.']);
+ const primera={};[...S.pedidos,...S.ventas].forEach(x=>{if(x.cliente&&x.fecha&&(!primera[x.cliente]||x.fecha<primera[x.cliente]))primera[x.cliente]=x.fecha});const nuevas=Object.values(primera).filter(f=>mesDe(f)===mes).length;if(nuevas)out.push(['🙋‍♀️',nuevas>1?'Este mes llegaron '+nuevas+' clientas nuevas.':'Este mes llegó una clienta nueva.']);
+ return out.length?{...(()=>{const [e,t]=alAzar(out);return {e,t}})(),ver:'graf'}:null}
+function popRecG(){const out=[];const deb=S.pedidos.filter(p=>p.cliente&&saldoG(p)>0);if(deb.length){const tot=deb.reduce((a,p)=>a+saldoG(p),0),nc=new Set(deb.map(p=>p.cliente)).size;out.push({e:'💸',t:(nc>1?'Te deben '+money(tot)+' entre '+nc+' clientas':cli(deb[0].cliente).nombre.split(' ')[0]+' te debe '+money(tot))+' en galletas.',ver:'debG'})}
+ const pen=S.pedidos.filter(p=>p.cliente&&!p.entregado);if(pen.length)out.push({e:'📦',t:'Tienes '+pen.length+' pedido'+(pen.length>1?'s':'')+' de galletas sin entregar.',ver:'penG'});
+ const ben=[...new Set(S.pedidos.map(p=>p.cliente).filter(Boolean))].map(id=>({id,b:benefDe(id).disp})).filter(x=>x.b>0);if(ben.length){const x=alAzar(ben);out.push({e:'🎁',t:cli(x.id).nombre.split(' ')[0]+' tiene '+(x.b>1?x.b+' galletas':'una galleta')+' de regalo pendiente'+(x.b>1?'s':'')+' (a '+money(+S.cfg.precioBenef||5000)+').',ver:'cli',id:x.id})}
+ return out.length?alAzar(out):(S.pedidos.length?{e:'✅',t:'¡Todas tus clientas de galletas están al día!'}:null)}
+function popRecV(){const out=[];const deb=S.ventas.filter(v=>v.cliente&&!v.socia&&saldoV(v)>0);if(deb.length){const tot=deb.reduce((a,v)=>a+saldoV(v),0),nc=new Set(deb.map(v=>v.cliente)).size;out.push({e:'💸',t:(nc>1?'Te deben '+money(tot)+' entre '+nc+' clientas':cli(deb[0].cliente).nombre.split(' ')[0]+' te debe '+money(tot))+' en vitaminas.',ver:'debV'})}
+ const pa=porAcabarse();if(pa.length){const x=pa[0];out.push({e:'🔁',t:'A '+cli(x.v.cliente).nombre.split(' ')[0]+' ya se le '+(x.quedan<0?'acabó':'está acabando')+' '+prod(x.it.p).nombre+'.',ver:'rec'})}
+ const pen=S.ventas.filter(v=>v.cliente&&!v.entregado);if(pen.length)out.push({e:'📦',t:'Tienes '+pen.length+' venta'+(pen.length>1?'s':'')+' de vitaminas sin entregar.',ver:'penV'});
+ return out.length?alAzar(out):(S.ventas.length?{e:'✅',t:'¡Todas tus clientas de vitaminas están al día!'}:null)}
+function popVer(x){popCerrar();popSkip=true;estFil='';q='';filtro='todos';
+ if(x.ver==='cli'){verCli(x.id);popSkip=false;return}
+ if(x.ver==='graf'){view='graficos';sub.graf='g'}else if(x.ver==='debG'||x.ver==='penG'){view='galletas';sub.galletas='pedidos';if(x.ver==='debG')estFil='deben'}else if(x.ver==='debV'||x.ver==='penV'){view='vitaminas';sub.vitaminas='ventas';if(x.ver==='debV')estFil='deben'}else if(x.ver==='rec'){view='inicio';popSeen.inicio=true}
+ render();popSkip=false;const rc=x.ver==='rec'&&document.getElementById('recCard');if(rc)rc.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo(0,0)}
+function popCerrar(){clearInterval(popT);const o=document.getElementById('popO');if(!o)return;o.classList.remove('in');setTimeout(()=>o.remove(),300)}
+function popMostrar(x,tipo){if(!x)return;popCerrar();const o=document.createElement('div');o.id='popO';o.className='popO '+(tipo==='V'?'v':'');
+ const [e,t]=x.e?[x.e,x.t]:popPartes(x.t);
+ o.innerHTML=`<div class="popC" role="dialog" aria-live="polite"><button class="popX" aria-label="Cerrar">✕</button><div class="popE">${esc(e)}</div><div class="popT">${esc(t)}</div><div class="popB"><i></i></div><div class="popS">Se cierra en 8 s</div><button class="popOk">${x.ver?'Ver':'Gracias 💛'}</button></div>`;
+ document.body.appendChild(o);requestAnimationFrame(()=>requestAnimationFrame(()=>{o.classList.add('in');o.querySelector('.popB i').style.width='0%'}));
+ let left=8;popT=setInterval(()=>{left--;const s=o.querySelector('.popS');if(s)s.textContent=left>0?'Se cierra en '+left+' s':'';if(left<=0)popCerrar()},1000);
+ o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('.popX'))popCerrar();else if(ev.target.closest('.popOk')){x.ver?popVer(x):popCerrar()}})}
+function popCheck(){const prev=popLast;popLast=view;if(popSkip||S.cfg.popOff||$('#sheet').classList.contains('open')||document.getElementById('popO'))return;
+ if(!popSeen.open){popSeen.open=true;if(view==='galletas')popSeen.galletas=true;if(view==='vitaminas')popSeen.vitaminas=true;setTimeout(()=>popMostrar({t:popFrase()}),700);return}
+ if(prev===view)return;
+ if(view==='inicio'&&!popSeen.inicio){popSeen.inicio=true;setTimeout(()=>popMostrar(popLogro(),'I'),350)}
+ else if(view==='galletas'&&!popSeen.galletas){popSeen.galletas=true;setTimeout(()=>popMostrar(popRecG(),'G'),350)}
+ else if(view==='vitaminas'&&!popSeen.vitaminas){popSeen.vitaminas=true;setTimeout(()=>popMostrar(popRecV(),'V'),350)}}
 function celebrar(k){if(matchMedia('(prefers-reduced-motion: reduce)').matches){toast(k==='g'?'¡Meta de Ismael cumplida! 🎉':'¡Meta de vitaminas cumplida! 🎉');return}
  const c=document.createElement('div');c.className='conf';const col=k==='g'?['#e4507a','#e0a84e','#3b2416','#fff3c4']:['#2f7fc1','#bfdcf3','#e0a84e','#3b82f6'];
  for(let i=0;i<60;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=col[i%4];s.style.animationDuration=(1.8+Math.random()*1.8)+'s';s.style.animationDelay=Math.random()*.6+'s';c.appendChild(s)}
@@ -974,6 +1032,8 @@ document.addEventListener('click',async e=>{
  case 'borrarTienda':{const t=[...(S.cfg.tiendas||[])];t.splice(+D.i,1);await putCfg({tiendas:t});break}
  case 'addFrase':{const k=$('#fCat').value,t=$('#fTxt').value.trim();if(!t){toast('Escribe la frase');break}const fx=plain(S.cfg.frasesExtra||{});(fx[k]=fx[k]||[]).push(t);await putCfg({frasesExtra:fx});toast('Frase agregada');break}
  case 'borrarFrase':{const fx=plain(S.cfg.frasesExtra||{});fx[D.k].splice(+D.i,1);await putCfg({frasesExtra:fx});break}
+ case 'popTog':await putCfg({popOff:!S.cfg.popOff});toast(S.cfg.popOff?'Mensajes apagados':'Mensajes encendidos');break;
+ case 'popDemo':popMostrar({t:popFrase()});break;
  case 'tplReset':await putCfg({[D.k]:{tplG:TPL_G,tplV:TPL_V,tplRec:TPL_REC,tplEnc:TPL_ENC}[D.k]});toast('Mensaje restaurado');break;
  case 'restaurar':pedirRestaurar($('#rest').value);break;
  case 'restOk':{const j=form&&form.j;closeSheet();if(!j)break;S.cfg={...DEF,...j.cfg};COLS.forEach(c=>S[c]=j[c]||[]);
