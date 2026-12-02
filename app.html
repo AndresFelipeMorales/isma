@@ -522,8 +522,8 @@ function lotePick(col,key,abierto){const ls=lotesOrd(col).reverse();if(!ls.lengt
 function grupos(list,saldo,total,card){const deb=list.filter(x=>saldo(x)>0&&saldo(x)>=total(x)),ab=list.filter(x=>saldo(x)>0&&saldo(x)<total(x)),pg=list.filter(x=>saldo(x)===0);
  const sec=(t,c,arr)=>arr.length?`<div class="sec"><span class="chip ${c}">${t}</span><span class="mute">${arr.length}</span></div>${arr.map(card).join('')}`:'';
  return sec('Deben','c-bad',deb)+sec('Abonaron','c-warn',ab)+sec('Pagaron','c-ok',pg)}
-const estOk=(x,saldo,total)=>!estFil||(estFil==='deben'?saldo(x)>0&&saldo(x)>=total(x):estFil==='abono'?saldo(x)>0&&saldo(x)<total(x):saldo(x)===0);
-const estSeg=()=>`<div class="seg">${[['','Todas'],['deben','🔴 Deben'],['abono','🟡 Abonaron'],['pago','🟢 Pagaron']].map(([k,t])=>`<button class="${estFil===k?'on':''}" data-est="${k}">${t}</button>`).join('')}</div>`;
+const estOk=(x,saldo,total)=>!estFil||(estFil==='saldo'?saldo(x)>0:estFil==='deben'?saldo(x)>0&&saldo(x)>=total(x):estFil==='abono'?saldo(x)>0&&saldo(x)<total(x):saldo(x)===0);
+const estSeg=()=>`<div class="seg">${[['','Todas'],['deben','🔴 Deben'],['abono','🟡 Abonaron'],['pago','🟢 Pagaron']].map(([k,t])=>`<button class="${estFil===k||(estFil==='saldo'&&(k==='deben'||k==='abono'))?'on':''}" data-est="${k}">${t}</button>`).join('')}</div>${(view==='galletas'&&entFil)||(view==='vitaminas'&&filtro==='entregar')?`<div class="seg"><button class="on" data-act="quitarPen">📦 Solo sin entregar ✕</button></div>`:''}`;
 function gruposG(list){const seen=new Set(),items=[];
  for(const p of list){if(seen.has(p.id))continue;seen.add(p.id);const x=socioCombo(p);const y=x&&list.find(z=>z.id===x.id);if(y){seen.add(y.id);items.push([p,y])}else items.push([p])}
  const st=p=>saldoG(p)===0?2:saldoG(p)<totG(p)?1:0;const stI=it=>Math.min(...it.map(st));
@@ -874,9 +874,10 @@ function popLista(t){const G=t==='debG'||t==='penG',deb=t.startsWith('deb'),hc=G
  openSheet(`${sheetHead(deb?'💸 Te deben '+money(suma):'📦 Sin entregar ('+L.length+')')}<div class="mute" style="margin-bottom:6px">${G?'🍪 Galletas':'💊 Vitaminas'}</div>${L.length?L.map(fila).join(''):'<p class="mute">¡Nada pendiente! ✅</p>'}`)}
 function popVer(x){popCerrar();popSkip=true;estFil='';q='';filtro='todos';
  if(x.ver==='cli'){verCli(x.id);popSkip=false;return}
- if(/^(deb|pen)[GV]$/.test(x.ver)){popSkip=false;popLista(x.ver);return}
- if(x.ver==='graf'){view='graficos';sub.graf='g'}else if(x.ver==='debG'||x.ver==='penG'){view='galletas';sub.galletas='pedidos';if(x.ver==='debG')estFil='deben'}else if(x.ver==='debV'||x.ver==='penV'){view='vitaminas';sub.vitaminas='ventas';if(x.ver==='debV')estFil='deben'}else if(x.ver==='rec'){view='inicio';popSeen.inicio=true}
- render();popSkip=false;const rc=x.ver==='rec'&&document.getElementById('recCard');if(rc)rc.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo(0,0)}
+ entFil='';vendFil='';if(x.ver==='graf'){view='graficos';sub.graf='g'}else if(x.ver==='debG'||x.ver==='penG'){view='galletas';sub.galletas='pedidos';loteSel.g='todos';if(x.ver==='debG')estFil='saldo';else entFil='1'}else if(x.ver==='debV'||x.ver==='penV'){view='vitaminas';sub.vitaminas='ventas';loteSel.v='todos';if(x.ver==='debV')estFil='saldo';else filtro='entregar'}else if(x.ver==='rec'){view='inicio';popSeen.inicio=true}
+ render();popSkip=false;let dst=x.ver==='rec'?document.getElementById('recCard'):null;
+ if(/^(deb|pen)[GV]$/.test(x.ver)){const sg=document.querySelector('#app [data-est]');dst=sg?sg.closest('.seg'):null}
+ if(dst){scrollTo({top:dst.getBoundingClientRect().top+scrollY-10,behavior:'smooth'})}else scrollTo(0,0)}
 function popCerrar(){clearInterval(popT);const o=document.getElementById('popO');if(!o)return;o.classList.remove('in');setTimeout(()=>o.remove(),300)}
 function popMostrar(x,tipo){if(!x)return;popCerrar();const o=document.createElement('div');o.id='popO';o.className='popO '+(tipo==='V'?'v':'');
  const [e,t]=x.e?[x.e,x.t]:popPartes(x.t);
@@ -908,7 +909,7 @@ document.addEventListener('pointerup',ptrUp,true);document.addEventListener('poi
 document.addEventListener('click',async e=>{
  if(e.target.id==='sheet'){closeSheet();render();return}
  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
- if(D.go){view=D.go;q='';filtro='todos';estFil='';closeSheet();render();scrollTo(0,0);return}
+ if(D.go){view=D.go;q='';filtro='todos';estFil='';entFil='';closeSheet();render();scrollTo(0,0);return}
  if(D.subg!==undefined){sub.galletas=D.subg;q='';filtro='todos';render();return}
  if(D.subv!==undefined){sub.vitaminas=D.subv;q='';filtro='todos';render();return}
  if(D.graf!==undefined){sub.graf=D.graf;render();return}
@@ -1040,6 +1041,7 @@ document.addEventListener('click',async e=>{
  case 'borrarTienda':{const t=[...(S.cfg.tiendas||[])];t.splice(+D.i,1);await putCfg({tiendas:t});break}
  case 'addFrase':{const k=$('#fCat').value,t=$('#fTxt').value.trim();if(!t){toast('Escribe la frase');break}const fx=plain(S.cfg.frasesExtra||{});(fx[k]=fx[k]||[]).push(t);await putCfg({frasesExtra:fx});toast('Frase agregada');break}
  case 'borrarFrase':{const fx=plain(S.cfg.frasesExtra||{});fx[D.k].splice(+D.i,1);await putCfg({frasesExtra:fx});break}
+ case 'quitarPen':entFil='';if(filtro==='entregar')filtro='todos';render();break;
  case 'popTog':await putCfg({popOff:!S.cfg.popOff});toast(S.cfg.popOff?'Mensajes apagados':'Mensajes encendidos');break;
  case 'popDemo':popMostrar({t:popFrase()});break;
  case 'tplReset':await putCfg({[D.k]:{tplG:TPL_G,tplV:TPL_V,tplRec:TPL_REC,tplEnc:TPL_ENC}[D.k]});toast('Mensaje restaurado');break;
