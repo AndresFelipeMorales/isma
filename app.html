@@ -87,6 +87,7 @@ nav button svg{width:24px;height:24px}nav .on{color:var(--pink)}nav .on.v{color:
 .ajG{background:#fff;border:1px solid var(--line,#eadfce);border-radius:18px;margin-bottom:12px;overflow:hidden}.ajG.g{background:#fbf4ea;border-color:#e8d6bd}.ajG.v{background:#eef5fc;border-color:#cfe1f3}
 .ajH{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:14px 16px;text-align:left;color:inherit;min-height:64px}.ajH b{display:block;font-size:17px}.ajH small{display:block;color:var(--mute,#8a7563);font-weight:600;font-size:13px;margin-top:2px}
 .ajI{font-size:26px}.ajF{font-size:13px;color:var(--mute,#8a7563)}.ajB{padding:0 10px 10px}.ajB .card{margin-bottom:10px;background:#fff}
+.hbtn{gap:8px;margin-bottom:12px}.hbtn>button{flex:1;min-width:0}
 .popO{position:fixed;inset:0;z-index:60;background:rgba(30,18,10,.55);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .3s}.popO.in{opacity:1}
 .popC{position:relative;background:#fffaf2;color:#3b2416;border-radius:22px;width:100%;max-width:340px;padding:26px 20px 18px;text-align:center;transform:scale(.88);transition:transform .35s cubic-bezier(.2,1.4,.4,1);box-shadow:0 18px 40px rgba(0,0,0,.3)}.popO.in .popC{transform:scale(1)}
 .popX{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:0;background:#f1e4cf;color:#3b2416;font-size:16px;font-weight:800;padding:0;min-height:0}
@@ -207,9 +208,10 @@ function loadLocal(){let j=null;try{j=JSON.parse(localStorage.getItem(LK)||'null
  else{S.vendedores=[['manuela','Manuela','#e4507a'],['andres','Andrés','#2f9e6a'],['mama','Mamá','#3b82f6'],['deisy','Deisy','#9b59b6']].map(([id,nombre,color])=>({id,nombre,color}));
   S.sabores=['Red velvet','Milo','Pistacho','Nutella','Oreo','Arequipe','Lecherita','Chocolate'].map(n=>({id:n.toLowerCase().replace(/\s/g,''),nombre:n,costo:5000}))}
  if(!j||!j.anchetas){S.anchetas=[{id:'clasica',nombre:'Ancheta clásica',contenido:'6 galletas, vaso, carta personalizada, caja decorada y bolsita de leche',gall:6,costo:0,precio:95000,temporada:'Todo el año',activa:true}]}
+ if(S.cfg.tplEnc===TPL_ENC_V1||/^Hola \{nombre\} 🌸 ¿Qué tal te parecieron\? Cuéntanos/.test(S.cfg.tplEnc||''))S.cfg.tplEnc=TPL_ENC;
  if(!S.cfg.migVend1){for(const [id,nombre,color] of [['gloria','Gloria','#e67e22'],['alexis','Alexis','#14b8a6']])if(!S.vendedores.some(v=>v.nombre.toLowerCase()===nombre.toLowerCase()))S.vendedores.push({id,nombre,color});S.cfg.migVend1=1}
  saveLocal()}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}
+function saveLocal(){try{const cf={};for(const k in S.cfg){if(JSON.stringify(S.cfg[k])!==JSON.stringify(DEF[k]))cf[k]=S.cfg[k]}localStorage.setItem(LK,JSON.stringify({...S,cfg:cf}))}catch(e){}}
 const plain=o=>JSON.parse(JSON.stringify(o));
 async function put(col,obj){const a=S[col],i=a.findIndex(x=>x.id===obj.id);if(i<0)a.push(obj);else a[i]=obj;render();
  if(db){try{await db.collection(col).doc(obj.id).set(plain(obj))}catch(e){toast('No se pudo guardar ('+(e.code||'error')+')')}}else saveLocal()}
@@ -381,7 +383,7 @@ function vInicio(){
 /* ---------- GALLETAS ---------- */
 function vGalletas(){
  const s=sub.galletas;
- return `${banner()}${draftBanner('G')}<div class="row"><h2 class="sp">🍪 Galletas</h2><button class="sm" data-act="pegar">📋 Pegar de WhatsApp</button><button class="pri" data-act="nuevoG">+ Clienta</button></div>
+ return `${banner()}${draftBanner('G')}<h2 style="margin-bottom:8px">🍪 Galletas</h2><div class="row hbtn"><button class="sm" data-act="pegar">📋 Pegar de WhatsApp</button><button class="pri" data-act="nuevoG">+ Clienta</button></div>
  ${seg('subg',[['pedidos','Pedidos'],['proveedor','Proveedor'],['cajas','🎁 Cajas'],['vendedores','Vendedores'],['sabores','Sabores y precios']],s)}
  ${s==='pedidos'?gPedidos():s==='proveedor'?gProveedor():s==='cajas'?gCajas():s==='vendedores'?gVendedores():gSabores()}`}
 const IDEAS_A=[{nombre:'Dulce compañía 💕',temporada:'Amor y amistad',contenido:'4 galletas, taza, carta y chocolatina en caja roja',gall:4},
@@ -615,7 +617,7 @@ function gSabores(){const c=S.cfg;return `<div class="card"><h3>Sabores y costo<
 
 /* ---------- VITAMINAS ---------- */
 function vVitaminas(){const s=sub.vitaminas;
- return `<div class="vitm">${banner()}${draftBanner('V')}<div class="row"><h2 class="sp">💊 Vitaminas</h2><button class="sm" data-act="pegar">📋 Pegar opinión</button><button class="pv" data-act="nuevoV">+ Agregar pedido</button></div>
+ return `<div class="vitm">${banner()}${draftBanner('V')}<h2 style="margin-bottom:8px">💊 Vitaminas</h2><div class="row hbtn"><button class="sm" data-act="pegar">📋 Pegar opinión</button><button class="pv" data-act="nuevoV">+ Agregar pedido</button></div>
  ${seg('subv',[['ventas','Ventas'],['pedir','Pedir'],['productos','Productos'],['socias','Socios'],['provs','Proveedores']],s)}
  ${s==='ventas'?vVentas():s==='pedir'?vPedir():s==='productos'?vProductos():s==='socias'?vSocias():vProvs()}</div>`}
 function cardVenta(v){const [e,c]=estado(aRecibir(v),pag(v));const so=v.socia?socia(v.socia):null;const cl=cli(v.cliente);
@@ -716,7 +718,7 @@ ${ajGrp('gal','🍪','Galletas','Menú, cobro, fidelización y frases','g',()=>`
 <div class="card"><h3>🎡 Ruleta</h3><div class="row"><span class="sp">Ruleta de premios</span><button class="sm ${c.rulOff?'':'pri'}" data-act="rulOn">${c.rulOff?'Apagada':'Encendida'}</button></div>
  <div class="row" style="margin-top:8px"><span class="sp">Gira cada cuántos pedidos</span><input style="width:80px" data-live data-cfg="rulN" type="number" value="${esc(c.rulN||3)}"></div>
  <div class="row" style="margin-top:8px"><span class="sp">También en pedidos de 6+ galletas</span><button class="sm ${c.rul6?'pri':''}" data-act="rul6">${c.rul6?'Sí':'No'}</button></div>
- <p class="mute">Premios: $1.000 menos en 1 galleta · $2.000 menos en pedido de 6+ · 10% menos en ancheta · $5.000 menos en pedido de 12+ · y 2 casillas de “¡Casi!” (1 de cada 3 giros). Cuentan los pedidos desde el ${esc(fechaCorta(c.rulDesde||'2026-12-02'))}.</p></div>
+ <div class="banner" style="margin-top:10px;background:#fde7ef"><b>¿Cómo funciona?</b><br>1. Cuando una clienta completa sus pedidos, en su tarjeta sale <b>🎡 Le toca ruleta</b>.<br>2. Tócalo y envíale el link por WhatsApp.<br>3. Ella gira y te manda el resultado.<br>4. Pégalo con <b>📋 Pegar de WhatsApp</b>: el premio se descuenta solo en su próximo pedido.</div><p class="mute">Premios: $1.000 menos en 1 galleta · $2.000 menos en pedido de 6+ · 10% menos en ancheta · $5.000 menos en pedido de 12+ · y 2 casillas de “¡Casi!” (1 de cada 3 giros). Cuentan los pedidos desde el ${esc(fechaCorta(c.rulDesde||'2026-12-02'))}.</p></div>
  <div class="card"><h3>Mis frases</h3><p class="mute">Agrega frases propias a cualquier categoría.</p><select id="fCat">${Object.entries({...TIPOS,...OCASIONES}).filter(([k])=>k).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
  <input id="fTxt" placeholder="Escribe la frase" style="margin-top:8px"><button class="pri full" style="margin-top:8px" data-act="addFrase">Agregar frase</button>
  ${Object.entries(c.frasesExtra||{}).flatMap(([k,l])=>l.map((f,i)=>`<div class="row line"><span class="sp">${esc(f)} <span class="mute">(${esc(TIPOS[k]||OCASIONES[k]||k)})</span></span><button class="sm" data-act="borrarFrase" data-k="${esc(k)}" data-i="${i}">✕</button></div>`)).join('')}</div>`)}
