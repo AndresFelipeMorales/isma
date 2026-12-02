@@ -865,8 +865,16 @@ function popRecV(){const out=[];const deb=S.ventas.filter(v=>v.cliente&&!v.socia
  const pa=porAcabarse();if(pa.length){const x=pa[0];out.push({e:'🔁',t:'A '+cli(x.v.cliente).nombre.split(' ')[0]+' ya se le '+(x.quedan<0?'acabó':'está acabando')+' '+prod(x.it.p).nombre+'.',ver:'rec'})}
  const pen=S.ventas.filter(v=>v.cliente&&!v.entregado);if(pen.length)out.push({e:'📦',t:'Tienes '+pen.length+' venta'+(pen.length>1?'s':'')+' de vitaminas sin entregar.',ver:'penV'});
  return out.length?alAzar(out):(S.ventas.length?{e:'✅',t:'¡Todas tus clientas de vitaminas están al día!'}:null)}
+function popLista(t){const G=t==='debG'||t==='penG',deb=t.startsWith('deb'),hc=G?'pedidos':'ventas',col=G?'lotes':'lotesV',sal=G?saldoG:saldoV,tot=G?totG:totV;
+ const L=S[hc].filter(x=>x.cliente&&(G||!x.socia)&&(deb?sal(x)>0:!x.entregado)).sort((a,b)=>deb?sal(b)-sal(a):(a.fecha||'').localeCompare(b.fecha||''));
+ const suma=L.reduce((a,x)=>a+sal(x),0);
+ const fila=x=>{const c=cli(x.cliente);const n=x.lote&&byId(col,x.lote)?'Pedido #'+numL(col,x.lote)+' · ':'';const ab=pag(x);
+  return `<div class="line"><div class="row"><b class="sp">${esc(c.nombre)}</b>${deb?`<b style="color:var(--bad,#c0392b)">${money(sal(x))}</b>`:''}</div><div class="mute">${n}${esc(fechaCorta(x.fecha))}${deb&&ab?' · abonó '+money(ab)+' de '+money(tot(x)):''}${!deb?' · '+(G?nG(x)+' galleta'+(nG(x)>1?'s':''):money(tot(x))):''}</div>
+  <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${deb?`<button class="sm pri" data-act="${G?'pagoG':'pagoV'}" data-id="${esc(x.id)}">Registrar pago</button>${c.tel?waBtn(c.tel,G?msgCobroG(x.cliente):msgCobroV(x.cliente),'Cobrar'):''}`:`<button class="sm pri" data-act="${G?'entregarG':'entregar'}" data-id="${esc(x.id)}" data-lista="${t}">✅ Entregado</button>`}</div></div>`};
+ openSheet(`${sheetHead(deb?'💸 Te deben '+money(suma):'📦 Sin entregar ('+L.length+')')}<div class="mute" style="margin-bottom:6px">${G?'🍪 Galletas':'💊 Vitaminas'}</div>${L.length?L.map(fila).join(''):'<p class="mute">¡Nada pendiente! ✅</p>'}`)}
 function popVer(x){popCerrar();popSkip=true;estFil='';q='';filtro='todos';
  if(x.ver==='cli'){verCli(x.id);popSkip=false;return}
+ if(/^(deb|pen)[GV]$/.test(x.ver)){popSkip=false;popLista(x.ver);return}
  if(x.ver==='graf'){view='graficos';sub.graf='g'}else if(x.ver==='debG'||x.ver==='penG'){view='galletas';sub.galletas='pedidos';if(x.ver==='debG')estFil='deben'}else if(x.ver==='debV'||x.ver==='penV'){view='vitaminas';sub.vitaminas='ventas';if(x.ver==='debV')estFil='deben'}else if(x.ver==='rec'){view='inicio';popSeen.inicio=true}
  render();popSkip=false;const rc=x.ver==='rec'&&document.getElementById('recCard');if(rc)rc.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo(0,0)}
 function popCerrar(){clearInterval(popT);const o=document.getElementById('popO');if(!o)return;o.classList.remove('in');setTimeout(()=>o.remove(),300)}
@@ -1012,8 +1020,8 @@ document.addEventListener('click',async e=>{
   aplicarDesc(v);if(!v.entrega)v.entrega='rec';if(v.entrega!=='dom')delete v.dir;v.cliente=await saveCli(f);v.fecha=f.fecha||v.fecha;if(f.nuevo){let l=v.loteDest?byId('lotesV',v.loteDest):null;if(!l)l=loteVAbierto();if(!l){l={id:uid(),fecha:hoy(),estado:'abierto',creado:Date.now()};await put('lotesV',l)}v.lote=l.id}if(f.nuevo&&+f.abono>0)v.pagos=[{m:+f.abono,f:hoy()}];const destV=v.loteDest;delete v.loteDest;delete v.revisar;const eraNuevoV=f.nuevo;closeSheetSinBorrador();if(eraNuevoV)clearDraft('V');await put('ventas',v);toast('Guardado 💊');if(D.otra){const so=v.socia;formV(null);form.d.socia=so;if(destV)form.d.loteDest=destV;drawV()}break}
  case 'borrarV':confirmar('¿Eliminar esta venta?',esc(cli(V.cliente).nombre)+' · '+esc(detV(V)),'borrarVOk',id);break;
  case 'borrarVOk':closeSheet();await del('ventas',id);toast('Eliminada');break;
- case 'entregar':{closeSheet();const nv={...V,entregado:!V.entregado};await put('ventas',nv);if(nv.entregado&&nv.cliente&&!(nv.op&&nv.op.e))pedirOp('V',nv.id);break}
- case 'entregarG':{const np={...P,entregado:!P.entregado};await put('pedidos',np);if(np.entregado&&np.cliente&&!(np.op&&np.op.e))pedirOp('G',np.id);break}
+ case 'entregar':{closeSheet();const nv={...V,entregado:!V.entregado};await put('ventas',nv);if(nv.entregado&&nv.cliente&&!(nv.op&&nv.op.e))pedirOp('V',nv.id);else if(D.lista)popLista(D.lista);break}
+ case 'entregarG':{const np={...P,entregado:!P.entregado};await put('pedidos',np);if(np.entregado&&np.cliente&&!(np.op&&np.op.e))pedirOp('G',np.id);else if(D.lista)popLista(D.lista);break}
  case 'opLuego':closeSheet();break;
  case 'pedidoProv':{const list=pendProv()[id]||[];const by={};list.forEach(x=>(by[x.v.id]=by[x.v.id]||[]).push(x.i));
   for(const [vid,idx] of Object.entries(by)){const v=plain(byId('ventas',vid));idx.forEach(i=>v.items[i].ped=true);await put('ventas',v)}toast('Marcado como pedido');break}
