@@ -91,7 +91,7 @@ const H0=(location.hash||'').replace(/^#/,'');
 const dec=x=>{const b=x.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))};
 try{const o=location.hash.match(/op=([^&]+)/);if(o)OP=dec(o[1])}catch(e){OP=null}
 try{const o3=location.hash.match(/#o=([GV])-(\w+)-(\d+)-([^&]+)$/),o2=!o3&&location.hash.match(/#o=([GV])-([\w-]+?)-([^&]+)$/);if(o3)OP={k:o3[1],i:o3[2],num:o3[3],c:decodeURIComponent(o3[4]).trim(),t:o3[1]==='G'?'galletas':'vitaminas'};else if(o2)OP={k:o2[1],i:o2[2],c:decodeURIComponent(o2[3]),t:o2[1]==='G'?'galletas':'vitaminas'}}catch(e){}
-const IC=()=>OP&&OP.k==='V'?'⭐':'🍪',PRI=()=>String(OP.c||'').split(' ')[0];
+const IC=()=>'⭐',PRI=()=>String(OP.c||'').split(' ')[0];
 try{const h=location.hash.match(/m=([^&]+)/);if(h){const b=h[1].replace(/-/g,'+').replace(/_/g,'/');D=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}}catch(e){D=null}
 const st={vend:'',q:{},a:{},ent:'',dir:'',nombre:'',tipo:'',combo:false,amiga:'',rec:'',nota:'',paso:1,enviado:false};
 try{const g=JSON.parse(localStorage.getItem('isma-menu-yo')||'{}');st.nombre=g.nombre||'';st.dir=g.dir||''}catch(e){}
@@ -119,11 +119,11 @@ function msgOp(){const ref=OP.num?'\n\n'+(OP.k==='V'?'💊':'🍪')+' Pedido #'+
 function opUrl(){const m=encodeURIComponent(msgOp());return esCel?'https://wa.me/'+OP.w+'?text='+m:'https://web.whatsapp.com/send?phone='+OP.w+'&text='+m}
 function pintarOp(){$('#bar').hidden=true;$('#chips').innerHTML='<span>Tu opinión nos ayuda muchísimo 💛</span>';
  if(op.enviado){$('#app').innerHTML=`<div class="ok"><div>💛</div><h2>¡Gracias, ${esc(PRI())}!</h2><p>Se abrió WhatsApp con tu opinión. Solo dale <b>enviar</b>.</p><a class="send" href="${esc(opUrl())}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></div>`;return}
- $('#app').innerHTML=`<h2 style="text-align:center">¡Hola ${esc(PRI())}! ${OP.k==='V'?'💙':'🍪✨'}</h2><p style="text-align:center;margin:4px 0 0">${OP.k==='V'?'¿Qué tal te parecieron tus vitaminas? ¿Cuántas estrellas les das?':'¿Qué tal te parecieron tus galletas? ¿Cuántas galletas le das?'}</p>
+ $('#app').innerHTML=`<h2 style="text-align:center">¡Hola ${esc(PRI())}! ${OP.k==='V'?'💙':'🍪✨'}</h2><p style="text-align:center;margin:4px 0 0">${OP.k==='V'?'¿Qué tal te parecieron tus vitaminas? ¿Cuántas estrellas les das?':'¿Qué tal te parecieron tus galletas? ¿Cuántas estrellas les das?'}</p>
  <div class="stars" id="sts">${[1,2,3,4,5].map(n=>`<button type="button" data-e="${n}" class="${op.e>=n?'on':''}" aria-label="${n} de 5">${IC()}</button>`).join('')}</div>
  <p style="text-align:center;font:600 20px Fredoka,sans-serif;min-height:28px" id="eTxt">${ESTR[op.e]}</p>
  <label for="iCo">💬 Cuéntanos qué te gustó</label><textarea id="iCo" rows="4" placeholder="Escribe aquí tu comentario">${esc(op.c)}</textarea>
- <a class="send ${op.e?'':'off'}" id="opSend" target="_blank" rel="noopener" href="${op.e?esc(opUrl()):'#'}">${op.e?'Enviar mi opinión':(OP.k==='V'?'Toca las estrellas para enviar':'Toca las galletas para enviar')}</a>`}
+ <a class="send ${op.e?'':'off'}" id="opSend" target="_blank" rel="noopener" href="${op.e?esc(opUrl()):'#'}">${op.e?'Enviar mi opinión':'Toca las estrellas para enviar'}</a>`}
 let RU=null;try{const r=location.hash.match(/#r=(\w+)-([^&]+)$/);if(r)RU={rid:r[1],c:decodeURIComponent(r[2]).trim()}}catch(e){}
 const RUL=[{t:'$1.000 menos',s:'en 1 galleta',full:'$1.000 menos en una galleta de tu próxima compra',f:'#e0a84e'},{casi:1,t:'¡Casi!',s:'la próxima',f:'#fff3e0'},{t:'$2.000 menos',s:'pedido de 6+',full:'$2.000 menos en el total de tu próximo pedido de 6 galletas o más',f:'#f1c27d'},{t:'10% menos',s:'en ancheta',full:'10% menos en tu próxima ancheta',f:'#e0a84e'},{casi:1,t:'¡Casi!',s:'la próxima',f:'#fff3e0'},{t:'$5.000 menos',s:'pedido de 12+',full:'$5.000 menos en el total de tu próximo pedido de 12 galletas o más',f:'#f1c27d'}];
 const rulK=rid=>{let h=2166136261;for(const ch of String(rid)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h%6};
