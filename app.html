@@ -424,7 +424,7 @@ function rulInfo(cid){const c=byId('clientes',cid);if(!c||S.cfg.rulOff)return {t
  const earned=Math.floor(ps.length/N)+(S.cfg.rul6?ps.filter(p=>nG(p)>=6).length:0);
  return {toca:Math.max(0,earned-L.length),pend:L.find(x=>x.e==='env')||null,gano:L.find(x=>x.e==='gano')||null,c}}
 async function rulSet(cid,fn){const c=byId('clientes',cid);if(!c)return;const c2=plain(c);c2.rul=(c2.rul||[]).map(x=>({...x}));fn(c2.rul);await put('clientes',c2)}
-function rulLink(c,x){return String(S.cfg.menuUrl||'').replace(/#.*$/,'')+'#r='+x.rid+'-'+encodeURIComponent(c.nombre.trim())}
+function rulLink(c,x){return menuBase()+'#r='+x.rid+'-'+encodeURIComponent(c.nombre.trim())}
 function rulMsg(c,x){return '¡Hola '+c.nombre.split(' ')[0]+'! 🎉 Por ser una clienta tan especial te ganaste un giro en nuestra ruleta 🎡\n\nGira aquí y descubre tu premio para tu próxima compra 👇\n'+rulLink(c,x)}
 async function rulSheet(cid){const I=rulInfo(cid);const c=I.c;if(!c)return;let x=I.pend;
  if(!x&&I.toca>0){x={rid:uid(),f:hoy(),e:'env'};await rulSet(cid,L=>L.push(x))}
@@ -456,7 +456,7 @@ function verCli(id){const c=cli(id);const ps=S.pedidos.filter(p=>p.cliente===id)
  <div>👭 Recomendó a: <b>${recs.length?recs.map(x=>esc(x.nombre)).join(', '):'nadie aún'}</b></div>
  ${ops.length?`<div>⭐ Opiniones: ${ops.map(x=>'⭐'.repeat(x.op.e)+(x.op.c?' “'+esc(x.op.c)+'”':'')).join('<br>')}</div>`:''}</div>
  <div class="row">${c.tel?waBtn(c.tel,'Hola '+c.nombre+' 🌸','WhatsApp','sp'):''}<button class="sm sp" data-act="editCli" data-id="${esc(id)}">Editar datos</button></div>`)}
-function opLink(k,id){const c=S.cfg;if(!c.menuUrl||!c.miWa)return '';const o=byId(k==='G'?'pedidos':'ventas',id);return String(c.menuUrl).replace(/#.*$/,'')+'#o='+k+'-'+id+'-'+numL(k==='G'?'lotes':'lotesV',o.lote)+'-'+encodeURIComponent(cli(o.cliente).nombre.trim())}
+function opLink(k,id){const c=S.cfg;if(!c.menuUrl||!c.miWa)return '';const o=byId(k==='G'?'pedidos':'ventas',id);return menuBase()+'#o='+k+'-'+id+'-'+numL(k==='G'?'lotes':'lotesV',o.lote)+'-'+encodeURIComponent(cli(o.cliente).nombre.trim())}
 function msgOpinion(k,id){const o=byId(k==='G'?'pedidos':'ventas',id);const nm=cli(o.cliente).nombre.split(' ')[0];const lk=opLink(k,id);let t=S.cfg.tplEnc||TPL_ENC;if(t.startsWith('Hola {nombre} 🌸 ¿Qué tal te parecieron? Cuéntanos del 1 al 5')||t===TPL_ENC_V1)t=TPL_ENC;
  if(lk){if(!t.includes('{link}'))t+='\n\n{link}';return llenar(t,{nombre:nm,link:lk})}
  return llenar(t.replace(/\n*[^\n]*\{link\}[^\n]*/,''),{nombre:nm,link:''})+'\n\nCuéntame del 1 al 5 cuántas estrellas ⭐ le das y déjame un comentario 💛'}
@@ -502,7 +502,9 @@ const slugN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 const linkVend=v=>menuCorto()+'#'+slugN(v.nombre);
 const msgMenu=l=>'¿Se te antojó algo rico? 😋🍪 Escoge tus galletas favoritas aquí 👇\n'+l;
 const menuHash=()=>{const t=JSON.stringify(menuData());let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)};
-const menuCorto=()=>String(S.cfg.menuUrl||'').replace(/#.*$/,'');
+const PORTADA_V=3;
+const menuBase=()=>{const u=String(S.cfg.menuUrl||'').trim().replace(/#.*$/,'').replace(/\?.*$/,'');return u?u+'?v='+PORTADA_V:''};
+const menuCorto=menuBase;
 function menuLinkLargo(){const c=S.cfg;const d={v:1,n:c.nombre||'Isma Cookies',w:telWa(c.miWa),s:S.sabores.map(x=>x.nombre),p:(c.precios||DEF.precios).map(t=>[+t.min,+t.p]),c:[+c.comboMin||10,+c.comboPrecio||7000],a:S.anchetas.filter(a=>a.activa!==false).map(a=>[a.nombre,a.contenido||'',+a.precio||0])};
  return String(c.menuUrl||'').replace(/#.*$/,'')+'#m='+b64u(JSON.stringify(d))}
 const menuLink=()=>menuCorto();
