@@ -7,7 +7,7 @@
 <meta name="description" content="Escoge tus galletas New York y envía tu pedido por WhatsApp.">
 <meta property="og:title" content="Menú Isma Cookies 🍪">
 <meta property="og:description" content="Escoge tus galletas y envía tu pedido por WhatsApp 💛">
-<meta property="og:image" content="https://andresfelipemorales.github.io/isma/portada.jpg">
+<meta property="og:image" content="https://andresfelipemorales.github.io/isma/portada.jpg?v=2">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#3b2416">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,7 +55,8 @@ input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--dough);o
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px;z-index:5;box-shadow:0 -6px 20px rgba(59,36,22,.08)}
 .bar[hidden]{display:none}.bar .t{flex:1}.bar b{font:600 20px Fredoka,sans-serif;display:block}.bar small{color:var(--pink);font-weight:800}
 .bar button{background:var(--pink);color:#fff;border:0;border-radius:16px;min-height:50px;padding:0 20px;font:800 16px Nunito,sans-serif;cursor:pointer}
-.stars{display:flex;justify-content:center;gap:6px;margin:18px 0}.stars button{background:none;border:0;font-size:52px;line-height:1;color:#d9cbb8;cursor:pointer;min-width:56px;min-height:60px;transition:transform .15s}.stars button.on{color:#f5b301;transform:scale(1.08)}
+.stars{display:flex;justify-content:center;gap:6px;margin:18px 0}.stars{display:flex;justify-content:center;gap:4px;margin:18px 0}.stars button{background:none;border:0;font-size:46px;line-height:1;cursor:pointer;min-width:54px;min-height:60px;padding:0;filter:grayscale(1) brightness(1.15);opacity:.35;transition:filter .35s,opacity .35s,transform .2s}.stars button.on{filter:none;opacity:1}.stars button.horno{animation:horno .5s ease-out both}
+@keyframes horno{0%{transform:scale(.6) rotate(-25deg);filter:grayscale(1) brightness(1.4)}55%{transform:scale(1.3) rotate(10deg);filter:sepia(.6) saturate(2)}100%{transform:scale(1.08) rotate(0)}}
 .empty{text-align:center;padding:40px 20px}
 .ok{text-align:center;padding:30px 10px}.ok div{font-size:60px}
 @media(prefers-reduced-motion:no-preference){.fl:active{transform:scale(.97)}.bump{animation:bump .35s}@keyframes bump{50%{transform:scale(1.15) rotate(-6deg)}}}
@@ -82,7 +83,8 @@ const slugN=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toL
 const H0=(location.hash||'').replace(/^#/,'');
 const dec=x=>{const b=x.replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))};
 try{const o=location.hash.match(/op=([^&]+)/);if(o)OP=dec(o[1])}catch(e){OP=null}
-try{const o2=location.hash.match(/#o=([GV])-([\w-]+?)-([^&]+)$/);if(o2)OP={k:o2[1],i:o2[2],c:decodeURIComponent(o2[3]),t:o2[1]==='G'?'galletas':'vitaminas'}}catch(e){}
+try{const o3=location.hash.match(/#o=([GV])-(\w+)-(\d+)-([^&]+)$/),o2=!o3&&location.hash.match(/#o=([GV])-([\w-]+?)-([^&]+)$/);if(o3)OP={k:o3[1],i:o3[2],num:o3[3],c:decodeURIComponent(o3[4]).trim(),t:o3[1]==='G'?'galletas':'vitaminas'};else if(o2)OP={k:o2[1],i:o2[2],c:decodeURIComponent(o2[3]),t:o2[1]==='G'?'galletas':'vitaminas'}}catch(e){}
+const IC=()=>OP&&OP.k==='V'?'⭐':'🍪',PRI=()=>String(OP.c||'').split(' ')[0];
 try{const h=location.hash.match(/m=([^&]+)/);if(h){const b=h[1].replace(/-/g,'+').replace(/_/g,'/');D=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))))}}catch(e){D=null}
 const st={vend:'',q:{},a:{},ent:'',dir:'',nombre:'',tipo:'',combo:false,amiga:'',rec:'',nota:'',paso:1,enviado:false};
 try{const g=JSON.parse(localStorage.getItem('isma-menu-yo')||'{}');st.nombre=g.nombre||'';st.dir=g.dir||''}catch(e){}
@@ -106,15 +108,15 @@ const esCel=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 const waUrl=()=>{const m=encodeURIComponent(mensaje());return esCel?'https://wa.me/'+D.w+'?text='+m:'https://web.whatsapp.com/send?phone='+D.w+'&text='+m};
 const op={e:0,c:'',enviado:false};
 const ESTR=['','😕 Puede mejorar','🙂 Regular','😊 Buena','😃 ¡Muy buena!','😍 ¡Me encantó!'];
-function msgOp(){return '⭐ *Mi opinión*\n👤 '+OP.c+'\n'+'★'.repeat(op.e)+'☆'.repeat(5-op.e)+' ('+op.e+' de 5)'+(op.c.trim()?'\n💬 '+op.c.trim():'')+'\n🔖 op:'+OP.k+':'+OP.i}
+function msgOp(){const ref=OP.num?'\n\n'+(OP.k==='V'?'💊':'🍪')+' Pedido #'+OP.num+' · '+OP.c:'\n🔖 op:'+OP.k+':'+OP.i;return '💛 *Mi opinión*\n'+IC().repeat(op.e)+' ('+op.e+' de 5)'+(op.c.trim()?'\n💬 '+op.c.trim():'')+ref}
 function opUrl(){const m=encodeURIComponent(msgOp());return esCel?'https://wa.me/'+OP.w+'?text='+m:'https://web.whatsapp.com/send?phone='+OP.w+'&text='+m}
 function pintarOp(){$('#bar').hidden=true;$('#chips').innerHTML='<span>Tu opinión nos ayuda muchísimo 💛</span>';
- if(op.enviado){$('#app').innerHTML=`<div class="ok"><div>💛</div><h2>¡Gracias, ${esc(OP.c)}!</h2><p>Se abrió WhatsApp con tu opinión. Solo dale <b>enviar</b>.</p><a class="send" href="${esc(opUrl())}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></div>`;return}
- $('#app').innerHTML=`<h2 style="text-align:center">Hola ${esc(OP.c)} 🌸</h2><p style="text-align:center;margin:4px 0 0">¿Qué tal te parecieron ${OP.t==='vitaminas'?'tus vitaminas':'tus galletas'}? Toca las estrellas</p>
- <div class="stars" id="sts">${[1,2,3,4,5].map(n=>`<button type="button" data-e="${n}" class="${op.e>=n?'on':''}" aria-label="${n} estrellas">★</button>`).join('')}</div>
+ if(op.enviado){$('#app').innerHTML=`<div class="ok"><div>💛</div><h2>¡Gracias, ${esc(PRI())}!</h2><p>Se abrió WhatsApp con tu opinión. Solo dale <b>enviar</b>.</p><a class="send" href="${esc(opUrl())}" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></div>`;return}
+ $('#app').innerHTML=`<h2 style="text-align:center">¡Hola ${esc(PRI())}! ${OP.k==='V'?'💙':'🍪✨'}</h2><p style="text-align:center;margin:4px 0 0">${OP.k==='V'?'¿Qué tal te parecieron tus vitaminas? ¿Cuántas estrellas les das?':'¿Qué tal te parecieron tus galletas? ¿Cuántas galletas le das?'}</p>
+ <div class="stars" id="sts">${[1,2,3,4,5].map(n=>`<button type="button" data-e="${n}" class="${op.e>=n?'on':''}" aria-label="${n} de 5">${IC()}</button>`).join('')}</div>
  <p style="text-align:center;font:600 20px Fredoka,sans-serif;min-height:28px" id="eTxt">${ESTR[op.e]}</p>
  <label for="iCo">💬 Cuéntanos qué te gustó</label><textarea id="iCo" rows="4" placeholder="Escribe aquí tu comentario">${esc(op.c)}</textarea>
- <a class="send ${op.e?'':'off'}" id="opSend" target="_blank" rel="noopener" href="${op.e?esc(opUrl()):'#'}">${op.e?'Enviar mi opinión':'Toca las estrellas para enviar'}</a>`}
+ <a class="send ${op.e?'':'off'}" id="opSend" target="_blank" rel="noopener" href="${op.e?esc(opUrl()):'#'}">${op.e?'Enviar mi opinión':(OP.k==='V'?'Toca las estrellas para enviar':'Toca las galletas para enviar')}</a>`}
 function pintar(){if(OP&&OP.w){pintarOp();return}
  if(!D||!D.s||!D.w){$('#app').innerHTML=`<div class="empty"><div style="font-size:54px">🍪</div><h2>El menú se está actualizando</h2><p>Vuelve a intentarlo en un momento o escríbele a Manuela por WhatsApp 💛</p></div>`;return}
  
@@ -146,7 +148,7 @@ function resumen(){const r=$('#res');if(!r)return;const n=nG();
  const e=$('#enviar');if(e){const fN=st.nombre.trim().length<2,fE=!st.ent,ok=!fN&&!fE;e.classList.toggle('off',!ok);e.href=ok?waUrl():'#';e.textContent=ok?'Enviar mi pedido por WhatsApp':fN?'Escribe tu nombre para enviar':'Escoge cómo lo recibes'}}
 function barra(){$('#bTot').textContent=(nG()?nG()+' galleta'+(nG()>1?'s':'')+' · ':'')+money(total());$('#bHint').textContent=hint();$('#bGo').disabled=!(nG()+nA())}
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
- if(d.e!==undefined&&OP){op.e=+d.e;document.querySelectorAll('#sts button').forEach(x=>x.classList.toggle('on',+x.dataset.e<=op.e));$('#eTxt').textContent=ESTR[op.e];const s2=$('#opSend');s2.classList.remove('off');s2.textContent='Enviar mi opinión';s2.href=opUrl();return}
+ if(d.e!==undefined&&OP){op.e=+d.e;document.querySelectorAll('#sts button').forEach(x=>{const n=+x.dataset.e,on=n<=op.e;x.classList.remove('horno');x.classList.toggle('on',on);if(on){x.style.animationDelay=((n-1)*90)+'ms';void x.offsetWidth;x.classList.add('horno')}});$('#eTxt').textContent=ESTR[op.e];const s2=$('#opSend');s2.classList.remove('off');s2.textContent='Enviar mi opinión';s2.href=opUrl();return}
  if(b.id==='opSend'&&op.e){setTimeout(()=>{op.enviado=true;pintarOp()},400);return}
  if(d.p!==undefined){st.q[d.p]=(st.q[d.p]||0)+1;const f=$('#fl'+d.p);f.classList.add('on');f.querySelector('.n').textContent=st.q[d.p];const g=f.querySelector('.ph');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');barra();return}
  if(d.m!==undefined){st.q[d.m]=Math.max(0,(st.q[d.m]||0)-1);const f=$('#fl'+d.m);f.classList.toggle('on',!!st.q[d.m]);f.querySelector('.n').textContent=st.q[d.m];barra();return}
