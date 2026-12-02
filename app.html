@@ -242,7 +242,7 @@ const socioCombo=p=>{const x=p.combo&&byId('pedidos',p.combo);return x&&x.lote==
 function puG(p){const b=precioU(nG(p));const x=socioCombo(p);if(x&&nG(p)+nG(x)>=(+S.cfg.comboMin||10))return Math.min(b,+S.cfg.comboPrecio||7000);return b}
 const benN=p=>Math.min(+p.benef||0,nG(p));
 const totAnch=p=>(p.anch||[]).reduce((a,x)=>a+(+x.n||0)*(+x.precio||0),0);
-const totG=p=>(nG(p)-benN(p))*puG(p)+benN(p)*(+S.cfg.precioBenef||5000)+totAnch(p);
+const totG=p=>Math.max(0,(nG(p)-benN(p))*puG(p)+benN(p)*(+S.cfg.precioBenef||5000)+totAnch(p)-rulM(p));
 const pag=p=>(p.pagos||[]).reduce((a,x)=>a+(+x.m||0),0);
 const saldoG=p=>Math.max(0,totG(p)-pag(p));
 const loteAbierto=()=>S.lotes.filter(l=>l.estado!=='enviado').sort((a,b)=>a.fecha<b.fecha?1:-1)[0];
@@ -412,6 +412,35 @@ const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/86
 function porAcabarse(){const last={};[...S.ventas].sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')).forEach(v=>(v.items||[]).forEach((it,i)=>{if(v.cliente)last[v.cliente+'|'+it.p]={v,i,it}}));
  const out=[];for(const x of Object.values(last)){if(x.it.recOk)continue;const d=+prod(x.it.p).dias||30;const pasados=diasEntre(x.v.fecha,hoy());const quedan=d-pasados;if(quedan<=(+S.cfg.avisoRec||5)&&quedan>-60)out.push({...x,quedan})}
  return out.sort((a,b)=>a.quedan-b.quedan)}
+/* ---------- RULETA ---------- */
+const RUL=[{t:'$1.000 menos',s:'en 1 galleta',full:'$1.000 menos en una galleta de tu próxima compra',c:'1 galleta o más'},{casi:1},{t:'$2.000 menos',s:'pedido de 6+',full:'$2.000 menos en el total de tu próximo pedido de 6 galletas o más',c:'6 galletas o más'},{t:'10% menos',s:'en ancheta',full:'10% menos en tu próxima ancheta',c:'una ancheta'},{casi:1},{t:'$5.000 menos',s:'pedido de 12+',full:'$5.000 menos en el total de tu próximo pedido de 12 galletas o más',c:'12 galletas o más'}];
+const rulK=rid=>{let h=2166136261;for(const ch of String(rid)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h%6};
+function rulM(p){if(!p||!p.rul)return 0;const k=p.rul.k,n=nG(p);if(k===0)return n>=1?1000:0;if(k===2)return n>=6?2000:0;if(k===3)return Math.round(totAnch(p)*0.1/100)*100;if(k===5)return n>=12?5000:0;return 0}
+function rulInfo(cid){const c=byId('clientes',cid);if(!c||S.cfg.rulOff)return {toca:0,pend:null,gano:null,c};const L=c.rul||[];const desde=S.cfg.rulDesde||'2026-12-02';
+ const ps=S.pedidos.filter(p=>p.cliente===cid&&(p.fecha||'')>=desde);const N=Math.max(1,+S.cfg.rulN||3);
+ const earned=Math.floor(ps.length/N)+(S.cfg.rul6?ps.filter(p=>nG(p)>=6).length:0);
+ return {toca:Math.max(0,earned-L.length),pend:L.find(x=>x.e==='env')||null,gano:L.find(x=>x.e==='gano')||null,c}}
+async function rulSet(cid,fn){const c=byId('clientes',cid);if(!c)return;const c2=plain(c);c2.rul=(c2.rul||[]).map(x=>({...x}));fn(c2.rul);await put('clientes',c2)}
+function rulLink(c,x){return String(S.cfg.menuUrl||'').replace(/#.*$/,'')+'#r='+x.rid+'-'+encodeURIComponent(c.nombre.trim())}
+function rulMsg(c,x){return '¡Hola '+c.nombre.split(' ')[0]+'! 🎉 Por ser una clienta tan especial te ganaste un giro en nuestra ruleta 🎡\n\nGira aquí y descubre tu premio para tu próxima compra 👇\n'+rulLink(c,x)}
+async function rulSheet(cid){const I=rulInfo(cid);const c=I.c;if(!c)return;let x=I.pend;
+ if(!x&&I.toca>0){x={rid:uid(),f:hoy(),e:'env'};await rulSet(cid,L=>L.push(x))}
+ if(!x){toast('A '+c.nombre.split(' ')[0]+' no le toca ruleta todavía');return}
+ if(!S.cfg.menuUrl||!S.cfg.miWa){openSheet(`${sheetHead('🎡 Ruleta de '+esc(c.nombre))}<p>Para enviar la ruleta primero llena <b>Tu WhatsApp</b> y <b>Link de tu menú</b> en Ajustes › 🍪 Galletas.</p>`);return}
+ openSheet(`${sheetHead('🎡 Ruleta de '+esc(c.nombre))}<p>Envíale el link: ella gira y el resultado te llega por WhatsApp. Pégalo con <b>📋 Pegar de WhatsApp</b> y el premio queda guardado para su próximo pedido.</p>
+ ${c.tel?waBtn(c.tel,rulMsg(c,x),'Enviar ruleta por WhatsApp','full'):`<button class="full" data-act="copiar" data-t="${esc(rulMsg(c,x))}">📋 Copiar mensaje</button><div class="mute" style="margin-top:4px">No tiene teléfono guardado: copia el mensaje y envíaselo.</div>`}
+ <button class="full" style="margin-top:10px" data-act="rulYa" data-id="${esc(cid)}">Ya giró pero no me llegó el resultado</button>`)}
+function rulTxt(x){const r=RUL[x.k];return r.casi?'¡Casi!':r.full}
+function pegarRuleta(txt){const m=txt.match(/🎡\s*Ruleta\s*·\s*(.+)/);if(!m)return false;const nn=nz(m[1]);
+ const c=S.clientes.find(x=>nz(x.nombre)===nn&&(x.rul||[]).some(r=>r.e==='env'))||S.clientes.find(x=>nz(x.nombre).split(' ')[0]===nn.split(' ')[0]&&(x.rul||[]).some(r=>r.e==='env'));
+ if(!c){toast('No encontré una ruleta pendiente de esa clienta');return true}rulResultado(c.id);return true}
+async function rulResultado(cid){const c=byId('clientes',cid);const x=(c.rul||[]).find(r=>r.e==='env');if(!x)return;const k=rulK(x.rid),casi=!!RUL[k].casi;
+ await rulSet(cid,L=>{const y=L.find(r=>r.rid===x.rid);y.k=k;y.e=casi?'casi':'gano';y.fr=hoy()});closeSheetSinBorrador();
+ toast(casi?'🎡 '+c.nombre.split(' ')[0]+' giró: ¡Casi!':'🎡 '+c.nombre.split(' ')[0]+' ganó: '+RUL[k].t+' '+RUL[k].s+'. Se aplica en su próximo pedido')}
+async function rulTrasGuardar(p){if(!p.cliente)return;const c=byId('clientes',p.cliente);if(!c||!(c.rul||[]).length)return;
+ const usa=p.rul&&rulM(p)>0?p.rul.rid:'';const L=c.rul;if(!L.some(r=>(r.ped===p.id&&r.rid!==usa)||(r.rid===usa&&r.ped!==p.id)))return;
+ await rulSet(p.cliente,L=>L.forEach(r=>{if(r.ped===p.id&&r.rid!==usa){r.e='gano';delete r.ped}if(r.rid===usa){r.e='usado';r.ped=p.id}}))}
+async function rulLiberar(p){if(!p||!p.cliente||!p.rul)return;const c=byId('clientes',p.cliente);if(!c||!(c.rul||[]).some(r=>r.ped===p.id))return;await rulSet(p.cliente,L=>L.forEach(r=>{if(r.ped===p.id){r.e='gano';delete r.ped}}))}
 /* fidelización */
 function verCli(id){const c=cli(id);const ps=S.pedidos.filter(p=>p.cliente===id),vs=S.ventas.filter(v=>v.cliente===id);const B=benefDe(id);
  const fav=Object.entries(ps.reduce((m,p)=>{(p.items||[]).forEach(i=>m[sab(i.s).nombre]=(m[sab(i.s).nombre]||0)+i.n);return m},{})).sort((a,b)=>b[1]-a[1])[0];
@@ -420,6 +449,7 @@ function verCli(id){const c=cli(id);const ps=S.pedidos.filter(p=>p.cliente===id)
  <div class="kpis k4" style="margin-top:10px"><div class="kpi"><span>🍪 Pedidos</span><b>${ps.length}</b></div><div class="kpi"><span>🍪 Galletas</span><b>${ps.reduce((a,p)=>a+nG(p),0)}</b></div><div class="kpi"><span>Gastado 🍪</span><b>${money(ps.reduce((a,p)=>a+totG(p),0))}</b></div><div class="kpi"><span>Gastado 💊</span><b>${money(vs.reduce((a,v)=>a+totV(v),0))}</b></div></div>
  <div class="card">${fav?`<div>💛 Sabor favorito: <b>${esc(fav[0])}</b></div>`:''}<div>🔥 Racha: <b>${B.r.cons} pedido${B.r.cons===1?'':'s'} seguido${B.r.cons===1?'':'s'}</b></div>
  <div>🎁 Galletas a ${money(S.cfg.precioBenef)} disponibles: <b>${B.disp}</b> <span class="mute">(ganó ${B.ref} por recomendar y ${B.racha} por racha; usó ${B.usados})</span></div>
+ ${(()=>{const I=rulInfo(id);const L=(byId('clientes',id)||{}).rul||[];const ult=[...L].reverse().find(r=>r.e==='gano');return `<div>🎡 Ruleta: <b>${I.toca>0?'¡Le toca girar!':I.pend?'enviada, esperando resultado':ult?'tiene premio: '+esc(RUL[ult.k].full):'cada '+(+S.cfg.rulN||3)+' pedidos'}</b>${I.toca>0||I.pend?` <button class="sm" data-act="rulSheet" data-id="${esc(id)}">🎡 ${I.pend?'Reenviar':'Enviar'} ruleta</button>`:''}</div>`})()}
  <div>👭 Recomendó a: <b>${recs.length?recs.map(x=>esc(x.nombre)).join(', '):'nadie aún'}</b></div>
  ${ops.length?`<div>⭐ Opiniones: ${ops.map(x=>'⭐'.repeat(x.op.e)+(x.op.c?' “'+esc(x.op.c)+'”':'')).join('<br>')}</div>`:''}</div>
  <div class="row">${c.tel?waBtn(c.tel,'Hola '+c.nombre+' 🌸','WhatsApp','sp'):''}<button class="sm sp" data-act="editCli" data-id="${esc(id)}">Editar datos</button></div>`)}
@@ -486,7 +516,7 @@ function pegarOpinion(txt){let m=txt.match(/op:(G|V):([\w-]+)/),col,o;
  if(!o){toast('No encontré ese pedido');return true}
  const n=(txt.match(/\((\d)\s*de\s*5\)/)||[])[1];const e=+n||((txt.match(/★/g)||[]).length);const c=((txt.match(/💬\s*(.+)/)||[])[1]||'').trim();
  const d=plain(o);d.op={e:Math.min(5,Math.max(1,e||5)),c,pub:!/no publicar/i.test(txt),f:hoy()};put(col,d).then(()=>{toast(icO(m[1])+' Opinión guardada');storyCard(m[1],d.id)});return true}
-function pegarPedido(txt,dest){if(pegarOpinion(txt))return;const L=txt.replace(/\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const get=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return ''};
+function pegarPedido(txt,dest){if(pegarRuleta(txt))return;if(pegarOpinion(txt))return;const L=txt.replace(/\*/g,'').split('\n').map(l=>l.trim()).filter(Boolean);const get=re=>{for(const l of L){const m=l.match(re);if(m)return m[1].trim()}return ''};
  const vendT=get(/vendedor\s*:\s*(.+)/i),ent=get(/entrega\s*:\s*(.+)/i),dir=get(/direcci\S*\s*:\s*(.+)/i),nombre=get(/nombre\s*:\s*(.+)/i),soy=get(/soy\s*:\s*(.+)/i),combo=get(/combo con\s*:\s*(.+)/i),rec=get(/recomend\S*\s*:\s*(.+)/i),nota=get(/nota\s*:\s*(.+)/i);
  const items=[],anch=[],nohay=[];
  for(const l of L){const m=l.match(/^[•\-·]\s*(\d+)\s*[x×]?\s*(.+)$/i);if(!m)continue;const n=+m[1],nm=m[2].trim();const sb=buscarNom(S.sabores,nm);if(sb){items.push({s:sb.id,n});continue}const an=buscarNom(S.anchetas,nm);if(an){anch.push({a:an.id,n,precio:+an.precio||0,gall:+an.gall||0,costo:+an.costo||0});continue}nohay.push(n+' '+nm)}
@@ -516,9 +546,9 @@ const entFields=d=>`<label>🚚 Entrega</label><div class="pick"><button class="
 function cardPedido(p){const [e,c]=estado(totG(p),pag(p));const v=vend(p.vendedor);const n=nG(p);const cl=cli(p.cliente);const cx=socioCombo(p);
  return `<div class="card ped" style="border-left-color:${esc(v.color)}"><div class="row"><b class="sp" style="font-size:17px">${esc(p.cliente?cl.nombre:'Para vender: '+v.nombre)}${p.op?` <span style="font-size:13px">${'⭐'.repeat(p.op.e)}</span>`:''}</b>${cx?`<span class="chip" style="background:#fde7ef;color:#b83a5f">👯 Combo</span>`:''}${(()=>{const r=p.cliente?rachaDe(p.cliente).cons:0;return r>=2?`<span class="chip" style="background:#fff1d6;color:#a15c00">🔥 ${r} seguidos</span>`:''})()}<span class="chip ${p.entregado?'c-ok':'c-warn'}">${p.entregado?'Entregado':'Por entregar'}</span><span class="chip ${c}">${e}</span></div>
  <div class="items">${fechaCorta(p.fecha)} · <span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)} · ${esc(detG(p))}${p.revisar?' · <b style="color:var(--warn)">por revisar</b>':''}${entTxt(p)?`<div>${esc(entTxt(p))}</div>`:''}</div>
- <div><span class="tot">${money(totG(p))}</span> <span class="mute">${n?n+' × '+money(puG(p))+(cx&&puG(p)<precioU(n)?' combo':puG(p)<precioU(1)?' promo':''):''}${benN(p)?' · 🎁 '+benN(p)+' a '+money(S.cfg.precioBenef):''}</span>${p.nota?`<div class="mute">📝 ${esc(p.nota)}</div>`:''}${pag(p)>0&&saldoG(p)>0?`<div class="mute">Abonó ${money(pag(p))} · falta <b style="color:var(--bad)">${money(saldoG(p))}</b></div>`:''}</div>
+ <div><span class="tot">${money(totG(p))}</span> <span class="mute">${n?n+' × '+money(puG(p))+(cx&&puG(p)<precioU(n)?' combo':puG(p)<precioU(1)?' promo':''):''}${benN(p)?' · 🎁 '+benN(p)+' a '+money(S.cfg.precioBenef):''}${rulM(p)?' · 🎡 −'+money(rulM(p)):''}</span>${p.nota?`<div class="mute">📝 ${esc(p.nota)}</div>`:''}${pag(p)>0&&saldoG(p)>0?`<div class="mute">Abonó ${money(pag(p))} · falta <b style="color:var(--bad)">${money(saldoG(p))}</b></div>`:''}</div>
  ${p.frase?`<div class="frase">“${esc(p.frase)}”</div>`:''}
- <div class="row" style="margin-top:8px">${saldoG(p)>0?`<button class="sm pri" data-act="pagoG" data-id="${esc(p.id)}">Registrar pago</button>${p.cliente?waBtn(cl.tel,msgCobroG(p.cliente)):''}`:''}${p.frase?`<button class="sm" data-act="copiar" data-t="${esc(p.frase)}">Copiar frase</button>`:''}<button class="sm" data-act="entregarG" data-id="${esc(p.id)}">${p.entregado?'No entregado':'Entregado ✔'}</button><button class="sm" data-act="opinion" data-k="G" data-id="${esc(p.id)}" aria-label="Opinión">⭐</button><button class="sm" data-act="editG" data-id="${esc(p.id)}">Editar</button><button class="sm" data-act="borrarG" data-id="${esc(p.id)}">Eliminar</button></div></div>`}
+ <div class="row" style="margin-top:8px">${saldoG(p)>0?`<button class="sm pri" data-act="pagoG" data-id="${esc(p.id)}">Registrar pago</button>${p.cliente?waBtn(cl.tel,msgCobroG(p.cliente)):''}`:''}${p.frase?`<button class="sm" data-act="copiar" data-t="${esc(p.frase)}">Copiar frase</button>`:''}<button class="sm" data-act="entregarG" data-id="${esc(p.id)}">${p.entregado?'No entregado':'Entregado ✔'}</button>${p.cliente&&(()=>{const I=rulInfo(p.cliente);return I.toca>0||I.pend})()?`<button class="sm" style="background:#fde7ef;color:#b83a5f" data-act="rulSheet" data-id="${esc(p.cliente)}">🎡 ${rulInfo(p.cliente).pend?'Ruleta enviada':'Le toca ruleta'}</button>`:''}<button class="sm" data-act="opinion" data-k="G" data-id="${esc(p.id)}" aria-label="Opinión">⭐</button><button class="sm" data-act="editG" data-id="${esc(p.id)}">Editar</button><button class="sm" data-act="borrarG" data-id="${esc(p.id)}">Eliminar</button></div></div>`}
 function lotePick(col,key,abierto){const ls=lotesOrd(col).reverse();if(!ls.length)return {sel:'',html:''};
  let sel=loteSel[key];if(sel!=='todos'&&!ls.some(l=>l.id===sel))sel=(abierto()||ls[0]).id;
  return {sel,html:`<div class="seg">${ls.map(l=>`<button class="${sel===l.id?'on':''}" data-lote="${key}:${esc(l.id)}">Pedido #${numL(col,l.id)}${l.estado==='abierto'?' · actual':''}</button>`).join('')}<button class="${sel==='todos'?'on':''}" data-lote="${key}:todos">Todos</button></div>`}}
@@ -683,6 +713,10 @@ ${ajGrp('gal','🍪','Galletas','Menú, cobro, fidelización y frases','g',()=>`
  <div class="row" style="margin-top:8px"><span class="sp">Racha: pedidos seguidos para ganarla</span><input style="width:80px" data-live data-cfg="rachaN" type="number" value="${esc(c.rachaN)}"></div>
  <div class="row" style="margin-top:8px"><span class="sp">Combo 2 clientas desde</span><input style="width:70px" data-live data-cfg="comboMin" type="number" value="${esc(c.comboMin)}"><span>a</span><input style="width:100px" data-live data-cfg="comboPrecio" type="number" value="${esc(c.comboPrecio)}"></div>
  <p class="mute">Cada amiga que recomienda y compra = 1 galleta de regalo.</p></div>
+<div class="card"><h3>🎡 Ruleta</h3><div class="row"><span class="sp">Ruleta de premios</span><button class="sm ${c.rulOff?'':'pri'}" data-act="rulOn">${c.rulOff?'Apagada':'Encendida'}</button></div>
+ <div class="row" style="margin-top:8px"><span class="sp">Gira cada cuántos pedidos</span><input style="width:80px" data-live data-cfg="rulN" type="number" value="${esc(c.rulN||3)}"></div>
+ <div class="row" style="margin-top:8px"><span class="sp">También en pedidos de 6+ galletas</span><button class="sm ${c.rul6?'pri':''}" data-act="rul6">${c.rul6?'Sí':'No'}</button></div>
+ <p class="mute">Premios: $1.000 menos en 1 galleta · $2.000 menos en pedido de 6+ · 10% menos en ancheta · $5.000 menos en pedido de 12+ · y 2 casillas de “¡Casi!” (1 de cada 3 giros). Cuentan los pedidos desde el ${esc(fechaCorta(c.rulDesde||'2026-12-02'))}.</p></div>
  <div class="card"><h3>Mis frases</h3><p class="mute">Agrega frases propias a cualquier categoría.</p><select id="fCat">${Object.entries({...TIPOS,...OCASIONES}).filter(([k])=>k).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
  <input id="fTxt" placeholder="Escribe la frase" style="margin-top:8px"><button class="pri full" style="margin-top:8px" data-act="addFrase">Agregar frase</button>
  ${Object.entries(c.frasesExtra||{}).flatMap(([k,l])=>l.map((f,i)=>`<div class="row line"><span class="sp">${esc(f)} <span class="mute">(${esc(TIPOS[k]||OCASIONES[k]||k)})</span></span><button class="sm" data-act="borrarFrase" data-k="${esc(k)}" data-i="${i}">✕</button></div>`)).join('')}</div>`)}
@@ -759,7 +793,10 @@ function drawG(partial){const f=form,p=f.d,n=nG(p);p.anch=p.anch||[];
  const tl=p.lote||p.loteDest||(loteAbierto()||{}).id;const pu=puForm(p,tl);
  const cidF=(S.clientes.find(c=>c.nombre.toLowerCase()===(f.cliNombre||'').trim().toLowerCase())||{}).id;
  const B=benefDe(cidF,p.id);p.benef=(!p.noBenef&&B.disp>0)?Math.min(B.disp,n):0;
- const pb=+S.cfg.precioBenef||5000,bn=p.benef,ta=totAnch(p),tot=(n-bn)*pu+bn*pb+ta;
+ const RI=cidF?rulInfo(cidF):{};const rx=cidF&&((RI.c&&(RI.c.rul||[]).find(r=>r.e==='usado'&&r.ped===p.id))||RI.gano);
+ if(rx&&!p.noRul)p.rul={rid:rx.rid,k:rx.k};else delete p.rul;const rm=rulM(p);
+ const pb=+S.cfg.precioBenef||5000,bn=p.benef,ta=totAnch(p),tot=Math.max(0,(n-bn)*pu+bn*pb+ta-rm);
+ const rulBox=rx?`<div class="banner" style="background:#fde7ef;margin-top:10px"><b>🎡 Premio de ruleta:</b> ${esc(RUL[rx.k].full)}<div>${p.noRul?'No se usa en este pedido.':rm?'✅ Aplicado en este pedido: −'+money(rm):'Aún no aplica: necesita '+RUL[rx.k].c+'.'}</div><button class="sm" style="margin-top:6px" data-act="togRul">${p.noRul?'Usarlo aquí':'Guardarlo para después'}</button></div>`:'';
  const xC=p.combo&&byId('pedidos',p.combo);const cMin=+S.cfg.comboMin||10;
  const opC=S.pedidos.filter(x=>x.lote===tl&&x.id!==p.id&&x.cliente&&(!x.combo||x.combo===p.id||!socioCombo(x)));
  const anchs=S.anchetas.filter(a=>a.activa!==false||p.anch.some(x=>x.a===a.id));
@@ -768,7 +805,7 @@ function drawG(partial){const f=form,p=f.d,n=nG(p);p.anch=p.anch||[];
  <label>¿Quién vendió?</label><div class="pick">${S.vendedores.map(v=>`<button class="${p.vendedor===v.id?'on':''}" data-vend="${esc(v.id)}" style="background:color-mix(in srgb,${esc(v.color)} 22%,transparent)"><span class="dot" style="background:${esc(v.color)}"></span>${esc(v.nombre)}</button>`).join('')||'<span class="mute">Agrega vendedores en Galletas › Vendedores</span>'}</div>
  ${cliFields(f)}
  <div class="row"><div class="sp"><label for="fFec">Fecha</label><input id="fFec" type="date" value="${esc(p.fecha)}"></div><div class="sp"><label for="fOc">Ocasión</label><select id="fOc">${Object.entries(OCASIONES).map(([k,t])=>`<option value="${k}" ${p.ocasion===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
- <div id="benefBox">${cidF&&(B.disp>0||B.r.cons>0||B.ref>0)?`<div class="banner" style="background:#fff4d6;margin-top:10px">${B.disp>0?`<b>🎁 Tiene ${B.disp} galleta${B.disp>1?'s':''} a ${money(pb)}</b> <span class="mute">(${[B.ref?B.ref+' por recomendar':'',B.racha?B.racha+' por racha':''].filter(Boolean).join(', ')}${B.usados?', ya usó '+B.usados:''})</span><div>${p.noBenef?'No se usan en este pedido.':bn?'En este pedido se aplican '+bn+(B.disp>bn?' y le quedan '+(B.disp-bn)+' para el próximo':''):'Agrega galletas para aplicarlas.'}</div><button class="sm" style="margin-top:6px" data-act="togBenef">${p.noBenef?'Usarlas en este pedido':'No usar ahora'}</button>`:''}
+ <div id="benefBox">${rulBox}${cidF&&(B.disp>0||B.r.cons>0||B.ref>0)?`<div class="banner" style="background:#fff4d6;margin-top:10px">${B.disp>0?`<b>🎁 Tiene ${B.disp} galleta${B.disp>1?'s':''} a ${money(pb)}</b> <span class="mute">(${[B.ref?B.ref+' por recomendar':'',B.racha?B.racha+' por racha':''].filter(Boolean).join(', ')}${B.usados?', ya usó '+B.usados:''})</span><div>${p.noBenef?'No se usan en este pedido.':bn?'En este pedido se aplican '+bn+(B.disp>bn?' y le quedan '+(B.disp-bn)+' para el próximo':''):'Agrega galletas para aplicarlas.'}</div><button class="sm" style="margin-top:6px" data-act="togBenef">${p.noBenef?'Usarlas en este pedido':'No usar ahora'}</button>`:''}
  ${B.r.cons>0?`<div style="margin-top:4px">🔥 Lleva ${B.r.cons} pedido${B.r.cons>1?'s':''} seguido${B.r.cons>1?'s':''}${B.r.run===(+S.cfg.rachaN||3)-1?' · <b>con este gana 1 galleta a '+money(pb)+' para el próximo</b>':''}</div>`:''}</div>`:''}</div>
  <label>Sabores</label>${S.sabores.length?S.sabores.map(s=>{const it=p.items.find(i=>i.s===s.id);return `<div class="step"><span class="sp">${esc(s.nombre)}</span><button data-q="-1" data-s="${esc(s.id)}" aria-label="Menos">−</button><span class="n">${it?it.n:0}</span><button data-q="1" data-s="${esc(s.id)}" aria-label="Más">+</button></div>`}).join(''):'<p class="mute">Agrega sabores en Galletas › Sabores.</p>'}
  ${anchs.length?`<label>🎁 Cajas y anchetas</label>${anchs.map(a=>{const x=p.anch.find(z=>z.a===a.id);return `<div class="step"><span class="sp">${esc(a.nombre)}<small class="mute" style="display:block">${money(a.precio)} · ${+a.gall||0} galletas</small></span><button data-qa="-1" data-a="${esc(a.id)}" aria-label="Menos">−</button><span class="n">${x?x.n:0}</span><button data-qa="1" data-a="${esc(a.id)}" aria-label="Más">+</button></div>`}).join('')}`:''}
@@ -776,7 +813,7 @@ function drawG(partial){const f=form,p=f.d,n=nG(p);p.anch=p.anch||[];
  ${xC?`<div class="mute" style="margin-top:4px">${n+nG(xC)>=cMin?'✅ Juntas suman '+(n+nG(xC))+' galletas: a las dos les queda a '+money(Math.min(precioU(n),+S.cfg.comboPrecio||7000))+' c/u':'Juntas suman '+(n+nG(xC))+'. Les faltan '+(cMin-n-nG(xC))+' para el combo a '+money(S.cfg.comboPrecio)}</div>`:''}
  ${entFields(p)}
  <label for="fNota">📝 Nota (opcional)</label><input id="fNota" value="${esc(p.nota||'')}" placeholder="Ej: entregar el viernes en el hospital">
- <div class="sum" id="gSum">${n?`<div class="row"><span>${n-bn} galletas × ${money(pu)}${xC&&pu<precioU(n)?' (combo)':pu<precioU(1)?' (promo)':''}</span><b>${money((n-bn)*pu)}</b></div>`:''}${bn?`<div class="row"><span>🎁 ${bn} × ${money(pb)} (beneficio)</span><b>${money(bn*pb)}</b></div>`:''}${ta?`<div class="row"><span>Cajas y anchetas</span><b>${money(ta)}</b></div>`:''}<div class="row"><span>Total</span><b>${money(tot)}</b></div>
+ <div class="sum" id="gSum">${n?`<div class="row"><span>${n-bn} galletas × ${money(pu)}${xC&&pu<precioU(n)?' (combo)':pu<precioU(1)?' (promo)':''}</span><b>${money((n-bn)*pu)}</b></div>`:''}${bn?`<div class="row"><span>🎁 ${bn} × ${money(pb)} (beneficio)</span><b>${money(bn*pb)}</b></div>`:''}${ta?`<div class="row"><span>Cajas y anchetas</span><b>${money(ta)}</b></div>`:''}${rm?`<div class="row"><span>🎡 Premio de ruleta</span><b>−${money(rm)}</b></div>`:''}<div class="row"><span>Total</span><b>${money(tot)}</b></div>
  ${n>0&&n<12?`<small>Con ${12-n} más quedan a ${money(precioU(12))} c/u</small>`:n>=12&&n<20?`<small>Con ${20-n} más quedan a ${money(precioU(20))} c/u</small>`:''}</div>
  <label>Frase para la bolsa</label><div class="frase">“${esc(p.frase)}”</div><div class="row"><button class="sm sp" data-act="otraFrase">Otra frase</button><button class="sm sp" data-act="copiar" data-t="${esc(p.frase)}">Copiar</button></div>
  ${f.nuevo?`<label for="fAb">Abono o pago ahora (opcional)</label><input id="fAb" type="number" inputmode="numeric" value="${esc(f.abono)}" placeholder="0">`:''}
@@ -865,6 +902,7 @@ function popLogro(){const mes=hoy().slice(0,7),out=[];const galMes={};S.pedidos.
 function popRecG(){const out=[];const deb=S.pedidos.filter(p=>p.cliente&&saldoG(p)>0);if(deb.length){const tot=deb.reduce((a,p)=>a+saldoG(p),0),nc=new Set(deb.map(p=>p.cliente)).size;out.push({e:'💸',t:(nc>1?'Te deben '+money(tot)+' entre '+nc+' clientas':cli(deb[0].cliente).nombre.split(' ')[0]+' te debe '+money(tot))+' en galletas.',ver:'debG'})}
  const pen=S.pedidos.filter(p=>p.cliente&&!p.entregado);if(pen.length)out.push({e:'📦',t:'Tienes '+pen.length+' pedido'+(pen.length>1?'s':'')+' de galletas sin entregar.',ver:'penG'});
  const ben=[...new Set(S.pedidos.map(p=>p.cliente).filter(Boolean))].map(id=>({id,b:benefDe(id).disp})).filter(x=>x.b>0);if(ben.length){const x=alAzar(ben);out.push({e:'🎁',t:cli(x.id).nombre.split(' ')[0]+' tiene '+(x.b>1?x.b+' galletas':'una galleta')+' de regalo pendiente'+(x.b>1?'s':'')+' (a '+money(+S.cfg.precioBenef||5000)+').',ver:'cli',id:x.id})}
+ const rt=S.clientes.filter(c=>rulInfo(c.id).toca>0);if(rt.length){const x=alAzar(rt);out.push({e:'🎡',t:'A '+x.nombre.split(' ')[0]+' le toca girar la ruleta. ¡Envíasela!',ver:'cli',id:x.id})}
  return out.length?alAzar(out):(S.pedidos.length?{e:'✅',t:'¡Todas tus clientas de galletas están al día!'}:null)}
 function popRecV(){const out=[];const deb=S.ventas.filter(v=>v.cliente&&!v.socia&&saldoV(v)>0);if(deb.length){const tot=deb.reduce((a,v)=>a+saldoV(v),0),nc=new Set(deb.map(v=>v.cliente)).size;out.push({e:'💸',t:(nc>1?'Te deben '+money(tot)+' entre '+nc+' clientas':cli(deb[0].cliente).nombre.split(' ')[0]+' te debe '+money(tot))+' en vitaminas.',ver:'debV'})}
  const pa=porAcabarse();if(pa.length){const x=pa[0];out.push({e:'🔁',t:'A '+cli(x.v.cliente).nombre.split(' ')[0]+' ya se le '+(x.quedan<0?'acabó':'está acabando')+' '+prod(x.it.p).nombre+'.',ver:'rec'})}
@@ -891,7 +929,7 @@ function popMostrar(x,tipo){if(!x)return;popCerrar();const o=document.createElem
  let left=8;popT=setInterval(()=>{left--;const s=o.querySelector('.popS');if(s)s.textContent=left>0?'Se cierra en '+left+' s':'';if(left<=0)popCerrar()},1000);
  o.addEventListener('click',ev=>{if(ev.target===o||ev.target.closest('.popX'))popCerrar();else if(ev.target.closest('.popOk')){x.ver?popVer(x):popCerrar()}})}
 function popCheck(){const prev=popLast;popLast=view;if(popSkip||S.cfg.popOff||$('#sheet').classList.contains('open')||document.getElementById('popO'))return;
- if(!popSeen.open){popSeen.open=true;if(view==='galletas')popSeen.galletas=true;if(view==='vitaminas')popSeen.vitaminas=true;setTimeout(()=>popMostrar({t:popFrase()}),700);return}
+  if(!popSeen.open){popSeen.open=true;if(view==='galletas')popSeen.galletas=true;if(view==='vitaminas')popSeen.vitaminas=true;setTimeout(()=>popMostrar({t:popFrase()}),700);return}
  if(prev===view)return;
  if(view==='inicio'&&!popSeen.inicio){popSeen.inicio=true;setTimeout(()=>popMostrar(popLogro(),'I'),350)}
  else if(view==='galletas'&&!popSeen.galletas){popSeen.galletas=true;setTimeout(()=>popMostrar(popRecG(),'G'),350)}
@@ -980,6 +1018,11 @@ document.addEventListener('click',async e=>{
  case 'copiar':copiar(D.t||'');break;
  case 'nuevoG':closeSheetSinBorrador();if(!S.sabores.length){toast('Primero agrega los sabores');view='galletas';sub.galletas='sabores';render();break}formG(null);if(D.dest&&form){const l=loteAbierto();form.d.loteDest=(l&&l.id===D.dest)?undefined:D.dest;drawG()}break;
  case 'editG':formG(P);break;
+ case 'togRul':readCli(form);form.d.noRul=!form.d.noRul;drawG();break;
+ case 'rulSheet':await rulSheet(id);break;
+ case 'rulYa':await rulResultado(id);break;
+ case 'rulOn':await putCfg({rulOff:!S.cfg.rulOff});break;
+ case 'rul6':await putCfg({rul6:!S.cfg.rul6});break;
  case 'togBenef':readCli(form);form.d.noBenef=!form.d.noBenef;drawG();break;
  case 'otraFrase':readCli(form);form.d.ocasion=$('#fOc').value;form.d.frase=pickFrase(fraseCat(),form.d.frase);drawG();break;
  case 'guardarG':{readCli(form);const f=form,p=f.d;p.ocasion=$('#fOc').value;p.items=p.items.filter(i=>i.n>0);p.anch=(p.anch||[]).filter(x=>x.n>0);if(!p.entrega)p.entrega='rec';if(p.entrega!=='dom')delete p.dir;
@@ -987,12 +1030,12 @@ document.addEventListener('click',async e=>{
   if(!f.cliNombre.trim()&&!p.vendedor){toast('Falta la clienta');break}
   p.cliente=await saveCli(f);p.fecha=f.fecha||p.fecha;
   if(f.nuevo){let l=p.loteDest?byId('lotes',p.loteDest):null;if(!l)l=loteAbierto();if(!l){l={id:uid(),fecha:hoy(),envio:+S.cfg.envio||0,estado:'abierto',creado:Date.now()};await put('lotes',l)}p.lote=l.id;if(+f.abono>0)p.pagos=[{m:+f.abono,f:hoy()}]}
-  if(!p.combo)delete p.combo;if(!p.nota)delete p.nota;if(!p.anch.length)delete p.anch;if(!p.benef)delete p.benef;
+  if(!p.rul||!rulM(p))delete p.rul;if(!p.combo)delete p.combo;if(!p.nota)delete p.nota;if(!p.anch.length)delete p.anch;if(!p.benef)delete p.benef;
   {const old=f.origCombo||'';if(old&&old!==p.combo){const o=byId('pedidos',old);if(o&&o.combo===p.id){const o2=plain(o);delete o2.combo;await put('pedidos',o2)}}
    if(p.combo){const x=byId('pedidos',p.combo);if(!x||x.lote!==p.lote)delete p.combo;else if(x.combo!==p.id){if(x.combo){const y=byId('pedidos',x.combo);if(y&&y.combo===x.id){const y2=plain(y);delete y2.combo;await put('pedidos',y2)}}await put('pedidos',{...x,combo:p.id})}}}
-  const destG=p.loteDest;delete p.loteDest;delete p.revisar;const eraNuevoG=f.nuevo;closeSheetSinBorrador();if(eraNuevoG)clearDraft('G');await put('pedidos',p);toast(destG&&byId('lotes',destG)&&byId('lotes',destG).estado!=='abierto'?'Agregada. Recuerda avisarle al proveedor 📲':'Guardado 🍪');if(D.otra){const pv=p.vendedor;formG(null,!!D.combo);form.d.vendedor=pv;if(destG)form.d.loteDest=destG;if(D.combo){form.d.combo=p.id;toast('👯 Ahora agrega a la amiga de '+cli(p.cliente).nombre)}drawG()}break}
+  const destG=p.loteDest;delete p.loteDest;delete p.revisar;const eraNuevoG=f.nuevo;closeSheetSinBorrador();if(eraNuevoG)clearDraft('G');await put('pedidos',p);await rulTrasGuardar(p);toast(destG&&byId('lotes',destG)&&byId('lotes',destG).estado!=='abierto'?'Agregada. Recuerda avisarle al proveedor 📲':'Guardado 🍪');if(D.otra){const pv=p.vendedor;formG(null,!!D.combo);form.d.vendedor=pv;if(destG)form.d.loteDest=destG;if(D.combo){form.d.combo=p.id;toast('👯 Ahora agrega a la amiga de '+cli(p.cliente).nombre)}drawG()}break}
  case 'borrarG':confirmar('¿Eliminar este pedido?',esc(cli(P.cliente).nombre)+' · '+esc(detG(P)),'borrarGOk',id);break;
- case 'borrarGOk':{closeSheet();const pp=byId('pedidos',id);if(pp&&pp.combo){const x=byId('pedidos',pp.combo);if(x&&x.combo===id){const x2=plain(x);delete x2.combo;await put('pedidos',x2)}}}await del('pedidos',id);toast('Eliminado');break;
+ case 'borrarGOk':{closeSheet();const pp=byId('pedidos',id);await rulLiberar(pp);if(pp&&pp.combo){const x=byId('pedidos',pp.combo);if(x&&x.combo===id){const x2=plain(x);delete x2.combo;await put('pedidos',x2)}}}await del('pedidos',id);toast('Eliminado');break;
  case 'pagoG':pagoSheet('G',P);break;
  case 'pagoV':pagoSheet('V',V);break;
  case 'pagoOk':{const k=D.k,o=k==='G'?P:V;const sal=k==='G'?saldoG(o):saldoV(o);const m=D.todo?sal:+$('#aM').value;if(!(m>0)){toast('Escribe el valor');break}
@@ -1080,7 +1123,7 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.ip&&form)return;
  if(!t.hasAttribute('data-live'))return;
  t.blur();
- if(t.dataset.cfg){const num=['envio','meta','metaV','comUmbral','comAlta','comBaja','descMin','descPct','precioBenef','rachaN','comboMin','comboPrecio','avisoRec'].includes(t.dataset.cfg);await putCfg({[t.dataset.cfg]:num?(+t.value||0):t.value});toast('Guardado')}
+ if(t.dataset.cfg){const num=['envio','meta','metaV','comUmbral','comAlta','comBaja','descMin','descPct','precioBenef','rachaN','comboMin','comboPrecio','avisoRec','rulN'].includes(t.dataset.cfg);await putCfg({[t.dataset.cfg]:num?(+t.value||0):t.value});toast('Guardado')}
  else if(t.dataset.sab){const s=byId('sabores',t.dataset.sab);if(s)await put('sabores',{...s,[t.dataset.f]:t.dataset.f==='costo'?+t.value||0:t.value});toast('Guardado')}
  else if(t.dataset.tier){const pr=plain(S.cfg.precios);pr[+t.dataset.tier][t.dataset.f]=+t.value||0;await putCfg({precios:pr});toast('Guardado')}
  else if(t.id==='envioL'){const l=loteAbierto();if(l)await put('lotes',{...l,envio:+t.value||0});toast('Envío actualizado')}
